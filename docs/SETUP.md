@@ -1,0 +1,110 @@
+# Beginner setup guide
+
+## 1. Install required tools
+
+Install the current LTS version of Node.js from https://nodejs.org/ and Firebase CLI:
+
+```bash
+npm install -g firebase-tools
+```
+
+Verify both tools:
+
+```bash
+node --version
+npm --version
+firebase --version
+```
+
+## 2. Install dependencies
+
+```bash
+npm install
+cd functions && npm install
+cd ..
+```
+
+## 3. Configure environment values
+
+Copy `.env.example` to `.env` and fill the public Firebase Web configuration, Analytics measurement ID and contact values. The Firebase settings provided for the Indian Pest Control web app are already entered in the local `.env` file.
+
+Firebase Web API keys are browser-safe configuration. Keep these server-side only:
+
+- `FIREBASE_SERVICE_ACCOUNT_JSON`
+- `TURNSTILE_SECRET_KEY`
+- `RESEND_API_KEY`
+
+Never expose a service-account private key or provider secret in an Astro `PUBLIC_*` variable.
+
+## 4. Firebase setup
+
+1. Run `firebase login`.
+2. Run `firebase use --add` and select the project.
+3. Enable Authentication with Email/Password.
+4. Create Firestore and Cloud Storage in the same region.
+5. Deploy rules:
+
+```bash
+firebase deploy --only firestore:rules,storage
+```
+
+6. Deploy functions:
+
+```bash
+firebase deploy --only functions
+```
+
+Enable App Check and register the production domain for reCAPTCHA Enterprise or reCAPTCHA v3.
+
+## 5. Set up quote email safely
+
+The Resend API key is a Firebase Secret Manager secret. From the project folder run:
+
+```powershell
+firebase functions:secrets:set RESEND_API_KEY
+```
+
+When prompted, paste the Resend API key directly into the terminal. Do not put it in `.env`, source code, or Cloudflare Pages variables.
+
+Set the sender email separately. Copy `functions/.env.example` to `functions/.env`, then edit `EMAIL_FROM` to a sender address verified with Resend. The local `.env` file is ignored by Git.
+
+Deploy the function after setting these values:
+
+```powershell
+firebase deploy --only functions
+```
+
+## 6. Start locally
+
+```bash
+npm run dev
+```
+
+Open the local address printed by Astro, usually `http://localhost:4321`.
+
+## 7. Check the site
+
+```bash
+npm run check
+npm run build
+npm run preview
+```
+
+## 8. Cloudflare Pages deployment
+
+1. Push the repository to GitHub.
+2. In Cloudflare Pages, create a project connected to the repository.
+3. Set build command to `npm run build`.
+4. Set output directory to `dist`.
+5. Add public `PUBLIC_*` Firebase values and contact values in Pages settings.
+6. Connect the production domain and enable HTTPS.
+
+Do not add Firebase service-account, email-provider or App Check secret keys to Cloudflare Pages public variables.
+
+## Maintenance principles
+
+- Keep Firestore and Storage rules in version control.
+- Deploy Firebase functions and rules through the Firebase CLI.
+- Never create privileged roles only in browser code; custom claims require an authenticated admin function.
+- Review Firebase Error Reporting and function logs after releases.
+- Add each public route to tests and navigation checks.

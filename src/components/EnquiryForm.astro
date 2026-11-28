@@ -1,0 +1,106 @@
+<section class="rounded-[20px] border border-slate-200 bg-white p-5 shadow-sm md:p-7" aria-labelledby="enquiry-heading">
+  <h2 id="enquiry-heading" class="text-2xl font-bold">Request an inspection or quote</h2>
+  <p class="mt-2 text-sm text-slate-600">Your details go securely to our team. Fields marked * are required.</p>
+
+  <form id="enquiry-form" class="mt-6" novalidate>
+    <div class="grid gap-4 md:grid-cols-2">
+      <div><label class="mb-1 block text-sm font-semibold" for="name">Full name *</label><input class="w-full rounded-lg border border-slate-300 px-3 py-2.5" id="name" name="name" autocomplete="name" /><p class="mt-1 min-h-5 text-sm text-red-700" data-error="name"></p></div>
+      <div><label class="mb-1 block text-sm font-semibold" for="phone">Mobile number *</label><input class="w-full rounded-lg border border-slate-300 px-3 py-2.5" id="phone" name="phone" inputmode="numeric" maxlength="10" autocomplete="tel" /><p class="mt-1 min-h-5 text-sm text-red-700" data-error="phone"></p></div>
+      <div><label class="mb-1 block text-sm font-semibold" for="email">Email</label><input class="w-full rounded-lg border border-slate-300 px-3 py-2.5" id="email" name="email" type="email" autocomplete="email" /><p class="mt-1 min-h-5 text-sm text-red-700" data-error="email"></p></div>
+      <div><label class="mb-1 block text-sm font-semibold" for="city">City *</label><select class="w-full rounded-lg border border-slate-300 px-3 py-2.5" id="city" name="city"><option value="">Select city</option>{['Delhi','Gurugram','Noida','Greater Noida','Ghaziabad','Faridabad'].map(city => <option>{city}</option>)}</select><p class="mt-1 min-h-5 text-sm text-red-700" data-error="city"></p></div>
+      <div><label class="mb-1 block text-sm font-semibold" for="propertyType">Property type *</label><select class="w-full rounded-lg border border-slate-300 px-3 py-2.5" id="propertyType" name="propertyType"><option value="">Select property type</option>{['Residential','Commercial','Industrial','Institutional'].map(type => <option>{type}</option>)}</select><p class="mt-1 min-h-5 text-sm text-red-700" data-error="propertyType"></p></div>
+      <div><label class="mb-1 block text-sm font-semibold" for="service">Service needed *</label><select class="w-full rounded-lg border border-slate-300 px-3 py-2.5" id="service" name="service"><option value="">Select service</option>{['Cockroach Control','Rodent Control','Termite Control','Bedbug Control','Mosquito Control','Fumigation','Wood Borer Control','General Pest Control'].map(service => <option>{service}</option>)}</select><p class="mt-1 min-h-5 text-sm text-red-700" data-error="service"></p></div>
+      <div class="md:col-span-2"><label class="mb-1 block text-sm font-semibold" for="address">Property address *</label><input class="w-full rounded-lg border border-slate-300 px-3 py-2.5" id="address" name="address" autocomplete="street-address" /><p class="mt-1 min-h-5 text-sm text-red-700" data-error="address"></p></div>
+      <div><label class="mb-1 block text-sm font-semibold" for="preferredDate">Preferred date *</label><input class="w-full rounded-lg border border-slate-300 px-3 py-2.5" id="preferredDate" name="preferredDate" type="date" /><p class="mt-1 min-h-5 text-sm text-red-700" data-error="preferredDate"></p></div>
+      <div><label class="mb-1 block text-sm font-semibold" for="preferredTime">Preferred time *</label><select class="w-full rounded-lg border border-slate-300 px-3 py-2.5" id="preferredTime" name="preferredTime"><option value="">Select time</option>{['8:00 AM – 10:00 AM','10:00 AM – 12:00 PM','12:00 PM – 3:00 PM','3:00 PM – 6:00 PM'].map(time => <option>{time}</option>)}</select><p class="mt-1 min-h-5 text-sm text-red-700" data-error="preferredTime"></p></div>
+      <div class="md:col-span-2"><label class="mb-1 block text-sm font-semibold" for="photo">Photo (optional, under 3 MB)</label><input class="w-full rounded-lg border border-slate-300 px-3 py-2.5" id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" /><p class="mt-1 min-h-5 text-sm text-slate-500" id="photo-status"></p></div>
+      <div class="md:col-span-2"><label class="mb-1 block text-sm font-semibold" for="notes">Notes</label><textarea class="w-full rounded-lg border border-slate-300 px-3 py-2.5" id="notes" name="notes" rows="3"></textarea></div>
+      <div class="hidden" aria-hidden="true"><label for="website">Website</label><input id="website" name="website" tabindex="-1" autocomplete="off" /></div>
+    </div>
+
+    <p id="form-status" class="mt-2 min-h-6 text-sm" role="status" aria-live="polite"></p>
+    <button id="submit-button" type="submit" class="mt-2 w-full rounded-full bg-green-700 px-6 py-3.5 font-semibold text-white transition hover:bg-green-900 disabled:cursor-not-allowed disabled:opacity-60">Submit request</button>
+  </form>
+</section>
+
+<script>
+  import { submitEnquiry } from '../lib/firebase.ts';
+  import { validateEnquiry } from '../lib/enquiryValidation.js';
+
+  const form = document.querySelector('#enquiry-form') as HTMLFormElement;
+  const status = document.querySelector('#form-status') as HTMLElement;
+  const submitButton = document.querySelector('#submit-button') as HTMLButtonElement;
+  const dateInput = document.querySelector('#preferredDate') as HTMLInputElement;
+  const photoInput = document.querySelector('#photo') as HTMLInputElement;
+  const photoStatus = document.querySelector('#photo-status') as HTMLElement;
+
+  if (dateInput) dateInput.min = new Date().toISOString().slice(0, 10);
+
+  let photoBase64 = '';
+
+  photoInput?.addEventListener('change', async () => {
+    const file = photoInput.files?.[0];
+    photoBase64 = '';
+    if (!file) { if (photoStatus) photoStatus.textContent = ''; return; }
+    if (file.size > 3_000_000) { if (photoStatus) photoStatus.textContent = 'The photo must be under 3 MB.'; photoInput.value = ''; return; }
+
+    try {
+      const bitmap = await createImageBitmap(file);
+      const scale = Math.min(1, 1200 / Math.max(bitmap.width, bitmap.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(bitmap.width * scale);
+      canvas.height = Math.round(bitmap.height * scale);
+      canvas.getContext('2d')?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      photoBase64 = canvas.toDataURL('image/jpeg', 0.72);
+      if (photoStatus) photoStatus.textContent = 'Photo ready to attach.';
+    } catch {
+      if (photoStatus) photoStatus.textContent = 'This image could not be prepared.';
+      photoInput.value = '';
+    }
+  });
+
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+
+    const data = Object.fromEntries(new FormData(form).entries());
+    const result = validateEnquiry({ ...data, photoBase64 });
+
+    document.querySelectorAll('[data-error]').forEach((element) => { element.textContent = ''; });
+    document.querySelectorAll('[aria-invalid="true"]').forEach((element) => element.removeAttribute('aria-invalid'));
+
+    Object.entries(result.errors).forEach(([field, message]) => {
+      const error = document.querySelector(`[data-error="${field}"]`);
+      if (error) error.textContent = String(message);
+
+      const input = form.elements.namedItem(field);
+      if (input instanceof HTMLElement) input.setAttribute('aria-invalid', 'true');
+    });
+
+    if (!result.valid) {
+      status.textContent = 'Please correct the highlighted fields.';
+      status.className = 'mt-2 min-h-6 text-sm text-red-700';
+      const firstInvalid = form.querySelector('[aria-invalid="true"]') as HTMLElement | null;
+      firstInvalid?.focus();
+      return;
+    }
+
+    submitButton.disabled = true;
+    submitButton.textContent = 'Submitting…';
+    status.textContent = '';
+
+    try {
+      const response = await submitEnquiry({ ...data, photoBase64 });
+      form.reset();
+      photoBase64 = '';
+      status.className = 'mt-2 min-h-6 text-sm text-green-700';
+      status.textContent = `Request received. Your reference is ${response.reference}.`;
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'The request could not be submitted.';
+      status.className = 'mt-2 min-h-6 text-sm text-red-700';
+      status.textContent = message;
+    } finally {
+      submitButton.disabled = false;
+      submitButton.textContent = 'Submit request';
+    }
+  });
+</script>

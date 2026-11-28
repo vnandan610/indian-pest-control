@@ -1,0 +1,159 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Header from '@components/Header.astro';
+import Footer from '@components/Footer.astro';
+import { services } from '@data/services';
+
+const phone = import.meta.env.PUBLIC_PHONE;
+const whatsapp = import.meta.env.PUBLIC_WHATSAPP;
+const callHref = phone ? `tel:${phone.replace(/[^+\d]/g, '')}` : '/contact';
+const whatsappHref = whatsapp
+  ? `https://wa.me/${whatsapp.replace(/[^\d]/g, '')}?text=${encodeURIComponent('Hello, I need pest control service.')}`
+  : '/contact';
+
+const industries = [
+  ['🏡', 'Residential', 'Flats, villas and societies with child- and pet-conscious treatment options.'],
+  ['🏢', 'Commercial', 'Offices, restaurants, hotels and retail with discreet scheduling.'],
+  ['🏭', 'Industrial', 'Warehouses and food plants with audit-ready documentation.'],
+  ['🏥', 'Institutional', 'Schools, hospitals and hostels using hygiene-first methods.']
+];
+
+const steps = [
+  ['1', 'Inspect', 'Diagnose the species, activity, nesting zones and entry points.'],
+  ['2', 'Prevent', 'Address proofing, sanitation and moisture issues.'],
+  ['3', 'Treat', 'Use targeted, approved treatments only where required.'],
+  ['4', 'Monitor', 'Schedule follow-up checks to keep pests from returning.']
+];
+---
+<BaseLayout
+  title="Pest Control in Delhi NCR | Indian Pest Control"
+  description="Trusted pest management across Delhi NCR since 2002. Inspections and treatments for termites, rodents, cockroaches, bedbugs and more."
+  canonical="https://www.example.com/"
+>
+  <Header />
+
+  <main id="main-content">
+    <section class="overflow-hidden border-b border-slate-100 bg-[radial-gradient(circle_at_82%_10%,#eaf2fa,transparent_34%),radial-gradient(circle_at_12%_100%,#eaf4ef,transparent_34%)]">
+      <div class="mx-auto grid max-w-[1180px] items-center gap-12 px-[22px] py-16 md:py-20 lg:grid-cols-[1.15fr_.85fr]">
+        <div>
+          <span class="inline-flex rounded-full border border-slate-200 bg-white px-4 py-1.5 text-sm font-semibold text-green-700">Trusted across Delhi NCR since 2002</span>
+          <h1 class="mt-5 max-w-3xl text-[clamp(2.5rem,6vw,4.3rem)] font-bold leading-[1.02] text-ink">Pest-free homes and workplaces, handled properly.</h1>
+          <p class="mt-5 max-w-2xl text-lg leading-8 text-slate-600">Certified technicians, safe low-odour treatments and clear warranties. We find the cause of the infestation, not just the symptom.</p>
+          <div class="mt-7 flex flex-wrap gap-3">
+            <a href="/contact" class="inline-flex items-center rounded-full bg-green-700 px-6 py-3.5 font-semibold text-white shadow-lg shadow-green-700/15 transition hover:-translate-y-0.5 hover:bg-green-900">Book free inspection</a>
+            <a href="/contact" class="inline-flex items-center rounded-full border border-blue-700 px-6 py-3.5 font-semibold text-blue-700 transition hover:bg-blue-700 hover:text-white">Request a quote</a>
+            <a href={whatsappHref} target={whatsapp ? '_blank' : undefined} rel="noopener" class="inline-flex items-center rounded-full bg-[#25d366] px-6 py-3.5 font-semibold text-[#053b1a]">💬 WhatsApp</a>
+          </div>
+          <div class="mt-8 flex flex-wrap gap-8 text-sm text-slate-600">
+            <span><strong class="block font-serif text-3xl text-ink">24+</strong> years of service</span>
+            <span><strong class="block font-serif text-3xl text-ink">2002</strong> established</span>
+            <span><strong class="block font-serif text-3xl text-ink">Delhi NCR</strong> coverage</span>
+          </div>
+        </div>
+
+        <aside class="relative rounded-[22px] border border-slate-200 bg-white p-6 shadow-[0_30px_60px_-20px_rgba(11,79,134,.30)]" aria-label="Inspection process overview">
+          <h2 class="flex items-center justify-between text-xl"><span>Inspection report</span><span class="rounded-full bg-mint px-3 py-1 font-sans text-xs font-semibold text-green-700">Clear next steps</span></h2>
+          <ol class="mt-4 divide-y divide-slate-200">
+            {[
+              ['Entry points mapped', 'Kitchen, drains and balcony'],
+              ['Pest species identified', 'Species and activity confirmed'],
+              ['Safe treatment selected', 'Targeted where it is needed'],
+              ['Written follow-up plan', 'Recommendations and warranty']
+            ].map(([title, detail]) => (
+              <li class="flex items-center gap-3 py-3.5">
+                <span class="grid h-7 w-7 place-items-center rounded-full bg-green-700 text-sm text-white">✓</span>
+                <span><strong class="block text-sm">{title}</strong><small class="text-slate-500">{detail}</small></span>
+              </li>
+            ))}
+          </ol>
+        </aside>
+      </div>
+    </section>
+
+    <section class="py-16 md:py-20">
+      <div class="mx-auto max-w-[1180px] px-[22px]">
+        <div class="grid items-center gap-12 lg:grid-cols-2">
+          <div>
+            <h2 class="text-[clamp(1.9rem,4vw,2.6rem)] font-bold">Family-run expertise across the NCR.</h2>
+            <p class="mt-4 max-w-xl leading-7 text-slate-600">Indian Pest Control began in 2002 with a focus on careful diagnosis and dependable service. We serve homes, offices, factories and institutions across Delhi NCR.</p>
+            <ul class="mt-6 space-y-3 text-slate-700">
+              <li class="flex gap-3"><span class="text-green-700">✓</span> Trained, uniformed technicians</li>
+              <li class="flex gap-3"><span class="text-green-700">✓</span> Written service reports and follow-up plans</li>
+              <li class="flex gap-3"><span class="text-green-700">✓</span> Targeted, low-odour treatment options</li>
+            </ul>
+          </div>
+          <div class="rounded-[24px] bg-gradient-to-br from-green-900 to-blue-700 px-8 py-12 text-center text-white">
+            <strong class="block font-serif text-7xl leading-none">24+</strong>
+            <span class="mt-3 block text-white/80">years of pest management experience<br />Established 2002</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="bg-mint py-16 md:py-20">
+      <div class="mx-auto max-w-[1180px] px-[22px]">
+        <h2 class="text-[clamp(1.9rem,4vw,2.6rem)] font-bold">Services for every pest.</h2>
+        <p class="mb-9 mt-3 max-w-xl text-slate-600">Choose a service to learn what an inspection and treatment may include.</p>
+        <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {services.map((service) => (
+            <article class="rounded-[14px] border border-slate-200 bg-white p-6 transition hover:-translate-y-1 hover:border-green-700 hover:shadow-xl">
+              <div class="mb-4 grid h-14 w-14 place-items-center rounded-[14px] bg-mint text-3xl">{service.icon}</div>
+              <h3 class="text-lg font-bold">{service.name}</h3>
+              <p class="mt-2 min-h-20 text-sm leading-6 text-slate-600">{service.summary}</p>
+              <a class="mt-3 inline-flex font-semibold text-blue-700 hover:underline" href={`/services/${service.slug}`}>View details <span aria-hidden="true">→</span></a>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="py-16 md:py-20">
+      <div class="mx-auto max-w-[1180px] px-[22px]">
+        <h2 class="text-[clamp(1.9rem,4vw,2.6rem)] font-bold">Industries we serve.</h2>
+        <p class="mb-9 mt-3 max-w-xl text-slate-600">Every property has different risks and compliance needs.</p>
+        <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {industries.map(([icon, name, description]) => (
+            <article class="rounded-[14px] border border-slate-200 p-6">
+              <div class="mb-4 grid h-14 w-14 place-items-center rounded-[14px] bg-mint text-3xl">{icon}</div>
+              <h3 class="text-lg font-bold">{name}</h3>
+              <p class="mt-2 text-sm leading-6 text-slate-600">{description}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="bg-sky py-16 md:py-20">
+      <div class="mx-auto grid max-w-[1180px] gap-12 px-[22px] lg:grid-cols-2 lg:items-center">
+        <div>
+          <h2 class="text-[clamp(1.9rem,4vw,2.6rem)] font-bold">Integrated Pest Management.</h2>
+          <p class="mt-4 max-w-xl leading-7 text-slate-600">We diagnose first, then use the least intervention needed. Prevention and monitoring are part of the plan, not an afterthought.</p>
+          <a href="/process" class="mt-7 inline-flex rounded-full bg-green-700 px-6 py-3 font-semibold text-white hover:bg-green-900">View our process</a>
+        </div>
+        <ol class="grid gap-3">
+          {steps.map(([number, title, description]) => (
+            <li class="flex gap-4 rounded-[14px] border border-slate-200 bg-white p-5">
+              <span class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-green-700 font-serif text-lg font-bold text-white">{number}</span>
+              <div><h3 class="text-lg font-bold">{title}</h3><p class="mt-1 text-sm text-slate-600">{description}</p></div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <section class="py-16 md:py-20">
+      <div class="mx-auto flex max-w-[1180px] flex-col items-start justify-between gap-6 px-[22px] md:flex-row md:items-center">
+        <div>
+          <h2 class="text-[clamp(1.9rem,4vw,2.6rem)] font-bold">Ready for an inspection?</h2>
+          <p class="mt-3 text-slate-600">Tell us what you are seeing and request a convenient time.</p>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <a href="/contact" class="rounded-full bg-green-700 px-6 py-3.5 font-semibold text-white hover:bg-green-900">Book inspection</a>
+          <a href={callHref} class="rounded-full border border-blue-700 px-6 py-3.5 font-semibold text-blue-700 hover:bg-blue-700 hover:text-white">Call now</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</BaseLayout>

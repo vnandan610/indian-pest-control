@@ -1,0 +1,5 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro'; import Header from '@components/Header.astro'; import Footer from '@components/Footer.astro';
+const steps=['Request','Inspect','Quote','Treat','Follow up']; const details=['Call or send an inspection request.','A technician identifies pests and entry points.','Receive a clear scope and written pricing.','Targeted application with preparation guidance.','Report, warranty and scheduled re-checks.'];
+---
+<BaseLayout title="Treatment Process | Indian Pest Control" description="See how Indian Pest Control diagnoses, treats and follows up on pest issues across Delhi NCR."><Header /><main id="main-content" class="mx-auto max-w-[1180px] px-[22px] py-16 md:py-20"><h1 class="text-[clamp(2.4rem,5vw,4rem)] font-bold">How treatment works.</h1><ol class="mt-10 grid gap-4 md:grid-cols-5">{steps.map((title,i)=><li class="rounded-[14px] border border-slate-200 p-5"><span class="grid h-10 w-10 place-items-center rounded-full bg-green-700 font-serif text-white">{i+1}</span><h2 class="mt-4 text-lg">{title}</h2><p class="mt-2 text-sm text-slate-600">{details[i]}</p></li>)}</ol></main><Footer /></BaseLayout>

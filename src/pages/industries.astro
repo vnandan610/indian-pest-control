@@ -1,0 +1,5 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro'; import Header from '@components/Header.astro'; import Footer from '@components/Footer.astro';
+const industries=[['Residential','Homes, apartments and housing societies'],['Commercial','Offices, hotels, restaurants and retail'],['Industrial','Warehouses, factories and food plants'],['Institutional','Schools, hospitals and hostels']];
+---
+<BaseLayout title="Industries We Serve | Indian Pest Control" description="Pest management programmes for residential, commercial, industrial and institutional properties in Delhi NCR."><Header /><main id="main-content" class="mx-auto max-w-[1180px] px-[22px] py-16 md:py-20"><h1 class="text-[clamp(2.4rem,5vw,4rem)] font-bold">Industries we serve.</h1><p class="mt-4 max-w-2xl text-lg text-slate-600">Practical pest control plans with scheduling and documentation suited to each property type.</p><div class="mt-10 grid gap-5 sm:grid-cols-2">{industries.map(([name,description]) => <article class="rounded-[14px] border border-slate-200 p-6"><h2 class="text-xl">{name}</h2><p class="mt-2 text-slate-600">{description}</p></article>)}</div></main><Footer /></BaseLayout>

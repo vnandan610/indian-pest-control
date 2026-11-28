@@ -1,0 +1,290 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+---
+<BaseLayout title="Admin Dashboard | Indian Pest Control" description="Secure enquiry administration dashboard." robots="noindex,nofollow">
+  <main id="main-content" class="min-h-screen bg-slate-100">
+    <div id="access-loading" class="grid min-h-screen place-items-center text-slate-600">Checking administrator access…</div>
+
+    <div id="admin-shell" class="hidden min-h-screen lg:grid lg:grid-cols-[220px_1fr]">
+      <aside class="border-r border-slate-800 bg-[#0a2433] px-3 py-5 text-slate-300">
+        <a href="/" class="block px-3 pb-5 font-serif text-lg font-bold text-white">🛡️ IPC Admin</a>
+        <nav class="space-y-1" aria-label="Admin navigation">
+          <button class="admin-tab w-full rounded-lg bg-white/10 px-3 py-2.5 text-left font-semibold text-white" data-tab="overview" type="button">Overview</button>
+          <a class="block w-full rounded-lg px-3 py-2.5 hover:bg-white/10" href="/admin/quotes">Quote builder</a>
+          <button class="admin-tab w-full rounded-lg px-3 py-2.5 text-left hover:bg-white/10" data-tab="enquiries" type="button">Enquiries</button>
+          <button class="admin-tab w-full rounded-lg px-3 py-2.5 text-left hover:bg-white/10" data-tab="services" type="button">Services</button>
+          <button class="admin-tab w-full rounded-lg px-3 py-2.5 text-left hover:bg-white/10" data-tab="blog" type="button">Blog posts</button>
+          <button class="admin-tab w-full rounded-lg px-3 py-2.5 text-left hover:bg-white/10" data-tab="gallery" type="button">Gallery</button>
+          <button class="admin-tab w-full rounded-lg px-3 py-2.5 text-left hover:bg-white/10" data-tab="testimonials" type="button">Testimonials</button>
+          <button class="admin-tab w-full rounded-lg px-3 py-2.5 text-left hover:bg-white/10" data-tab="faqs" type="button">FAQs</button>
+          <button class="admin-tab w-full rounded-lg px-3 py-2.5 text-left hover:bg-white/10" data-tab="contact" type="button">Contact details</button>
+        </nav>
+        <button id="logout-button" class="mt-6 w-full rounded-lg px-3 py-2.5 text-left text-slate-300 hover:bg-white/10" type="button">Sign out</button>
+      </aside>
+
+      <div class="min-w-0 p-5 md:p-8">
+        <header class="mb-6 flex flex-wrap items-end justify-between gap-3">
+          <div><p class="text-sm text-slate-500">Indian Pest Control</p><h1 id="page-title" class="text-3xl font-bold">Overview</h1></div>
+          <p id="admin-user" class="text-sm text-slate-600"></p>
+        </header>
+
+        <section id="overview-panel" class="admin-panel">
+          <div id="metric-grid" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-5"></div>
+          <div class="mt-5 rounded-[14px] border border-slate-200 bg-white p-5"><h2 class="text-lg font-bold">Recent enquiries</h2><div id="recent-enquiries" class="mt-4 text-sm text-slate-600">Loading…</div></div>
+        </section>
+
+        <section id="enquiries-panel" class="admin-panel hidden">
+          <div class="mb-4 flex flex-wrap gap-3 rounded-[14px] border border-slate-200 bg-white p-4">
+            <label class="sr-only" for="enquiry-search">Search enquiries</label>
+            <input id="enquiry-search" class="min-w-52 rounded-lg border border-slate-300 px-3 py-2" type="search" placeholder="Search name, phone, city or service" />
+            <label class="sr-only" for="status-filter">Filter status</label>
+            <select id="status-filter" class="rounded-lg border border-slate-300 px-3 py-2"><option value="All">All statuses</option><option>New</option><option>Contacted</option><option>Scheduled</option><option>Completed</option><option>Cancelled</option></select>
+            <button id="export-button" class="rounded-full border border-blue-700 px-4 py-2 text-sm font-semibold text-blue-700" type="button">Export CSV</button>
+          </div>
+          <div class="overflow-x-auto rounded-[14px] border border-slate-200 bg-white">
+            <table class="w-full border-collapse text-left text-sm"><thead class="bg-slate-50"><tr><th class="p-3">Reference</th><th class="p-3">Customer</th><th class="p-3">Property</th><th class="p-3">Service</th><th class="p-3">Status</th><th class="p-3">Follow-up</th></tr></thead><tbody id="enquiry-rows"><tr><td class="p-4" colspan="6">Loading…</td></tr></tbody></table>
+          </div>
+          <p id="admin-status" class="mt-3 min-h-6 text-sm" role="status" aria-live="polite"></p>
+        </section>
+
+        <section id="contact-panel" class="admin-panel hidden">
+          <div class="max-w-2xl rounded-[14px] border border-slate-200 bg-white p-5">
+            <h2 class="text-lg font-bold">Public contact details</h2>
+            <p class="mt-2 text-sm text-slate-600">Stored in Firestore content for future public-site synchronization.</p>
+            <div id="contact-fields" class="mt-5 grid gap-4"></div>
+            <button id="save-contact" class="mt-5 rounded-full bg-green-700 px-5 py-2.5 font-semibold text-white" type="button">Save contact details</button>
+            <p id="contact-status" class="mt-3 min-h-6 text-sm" role="status"></p>
+          </div>
+        </section>
+
+        <section id="cms-panel" class="admin-panel hidden">
+          <div class="rounded-[14px] border border-slate-200 bg-white p-5">
+            <div class="flex flex-wrap items-center justify-between gap-3"><div><h2 id="cms-title" class="text-lg font-bold">Content</h2><p class="text-sm text-slate-600">Create, edit or remove published content records.</p></div><button id="cms-add" class="rounded-full bg-green-700 px-5 py-2.5 font-semibold text-white" type="button">+ Add record</button></div>
+            <div id="cms-list" class="mt-5 grid gap-3"></div>
+            <p id="cms-status" class="mt-3 min-h-6 text-sm" role="status"></p>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    import { collection, doc, getDocs, getDoc, setDoc, addDoc, deleteDoc, query, orderBy, serverTimestamp } from 'firebase/firestore';
+    import { httpsCallable } from 'firebase/functions';
+    import { observeAdmin, logoutAdmin, getAdminFirebase } from '../../lib/adminFirebase';
+    import { getFirebaseFunctions } from '../../lib/firebase';
+
+    const shell = document.querySelector('#admin-shell') as HTMLElement;
+    const loading = document.querySelector('#access-loading') as HTMLElement;
+    const rows = document.querySelector('#enquiry-rows') as HTMLElement;
+    const statusText = document.querySelector('#admin-status') as HTMLElement;
+    let enquiries: any[] = [];
+    let currentCmsType = 'services';
+
+    observeAdmin(async (user, isAdmin) => {
+      if (!user || !isAdmin) {
+        window.location.replace('/admin/login');
+        return;
+      }
+      loading.classList.add('hidden');
+      shell.classList.remove('hidden');
+      const userText = document.querySelector('#admin-user') as HTMLElement;
+      userText.textContent = user.email || user.uid;
+      await loadEnquiries();
+      await loadContact();
+    });
+
+    document.querySelector('#logout-button')?.addEventListener('click', async () => {
+      await logoutAdmin();
+      window.location.replace('/admin/login');
+    });
+
+    document.querySelectorAll('.admin-tab').forEach((button) => {
+      button.addEventListener('click', () => {
+        const tab = (button as HTMLElement).dataset.tab;
+        document.querySelectorAll('.admin-tab').forEach((item) => item.classList.remove('bg-white/10', 'font-semibold', 'text-white'));
+        button.classList.add('bg-white/10', 'font-semibold', 'text-white');
+        document.querySelectorAll('.admin-panel').forEach((panel) => panel.classList.add('hidden'));
+        const cmsTabs = ['services', 'blog', 'gallery', 'testimonials', 'faqs'];
+        if (cmsTabs.includes(tab!)) {
+          document.querySelector('#cms-panel')?.classList.remove('hidden');
+          currentCmsType = tab!;
+          (document.querySelector('#cms-title') as HTMLElement).textContent = tab === 'blog' ? 'Blog posts' : tab === 'faqs' ? 'FAQs' : tab![0].toUpperCase() + tab!.slice(1);
+          await loadCms(tab!);
+        } else {
+          document.querySelector(`#${tab}-panel`)?.classList.remove('hidden');
+        }
+        (document.querySelector('#page-title') as HTMLElement).textContent = tab === 'overview' ? 'Overview' : tab === 'enquiries' ? 'Enquiries' : tab === 'services' ? 'Services' : tab === 'blog' ? 'Blog posts' : tab === 'gallery' ? 'Gallery' : tab === 'testimonials' ? 'Testimonials' : tab === 'faqs' ? 'FAQs' : 'Contact details';
+      });
+    });
+
+    async function loadEnquiries() {
+      try {
+        const { db } = getAdminFirebase();
+        const snapshot = await getDocs(query(collection(db, 'enquiries'), orderBy('createdAt', 'desc')));
+        enquiries = snapshot.docs.map((item) => ({ id: item.id, ...item.data() }));
+        renderEnquiries();
+        renderMetrics();
+      } catch (error) {
+        rows.innerHTML = `<tr><td class="p-4 text-red-700" colspan="6">${error instanceof Error ? error.message : 'Could not load enquiries.'}</td></tr>`;
+      }
+    }
+
+    function renderMetrics() {
+      const statuses = ['New', 'Contacted', 'Scheduled', 'Completed', 'Cancelled'];
+      const counts = statuses.map((status) => ({ status, count: enquiries.filter((item) => item.status === status).length }));
+      counts.unshift({ status: 'Total', count: enquiries.length });
+      document.querySelector('#metric-grid')!.innerHTML = counts.map(({ status, count }) => `<article class="rounded-[14px] border border-slate-200 bg-white p-5"><strong class="block font-serif text-3xl">${count}</strong><span class="text-sm text-slate-600">${status}</span></article>`).join('');
+      document.querySelector('#recent-enquiries')!.innerHTML = enquiries.length
+        ? `<div class="overflow-x-auto"><table class="w-full"><tbody>${enquiries.slice(0, 5).map((item) => `<tr class="border-t"><td class="py-3"><strong>${escapeHtml(item.reference || item.id)}</strong><br><span class="text-slate-500">${escapeHtml(item.name || '')}</span></td><td>${escapeHtml(item.service || '')}</td><td>${escapeHtml(item.status || 'New')}</td></tr>`).join('')}</tbody></table></div>`
+        : 'No enquiries yet.';
+    }
+
+    function renderEnquiries() {
+      const search = (document.querySelector('#enquiry-search') as HTMLInputElement).value.trim().toLowerCase();
+      const statusFilter = (document.querySelector('#status-filter') as HTMLSelectElement).value;
+      const filtered = enquiries.filter((item) => {
+        const matchesStatus = statusFilter === 'All' || item.status === statusFilter;
+        const text = [item.reference, item.name, item.phone, item.city, item.service].join(' ').toLowerCase();
+        return matchesStatus && (!search || text.includes(search));
+      });
+
+      rows.innerHTML = filtered.length ? filtered.map((item) => `<tr class="border-t align-top"><td class="p-3"><strong>${escapeHtml(item.reference || item.id)}</strong><br><span class="text-xs text-slate-500">${formatDate(item.createdAt)}</span></td><td class="p-3"><strong>${escapeHtml(item.name || '')}</strong><br>${escapeHtml(item.phone || '')}<br>${escapeHtml(item.city || '')}</td><td class="p-3">${escapeHtml(item.propertyType || '')}<br>${escapeHtml(item.address || '')}</td><td class="p-3">${escapeHtml(item.service || '')}<br><span class="text-xs text-slate-500">${escapeHtml(item.preferredDate || '')} · ${escapeHtml(item.preferredTime || '')}</span></td><td class="p-3"><select class="status-control rounded border border-slate-300 px-2 py-1" data-id="${item.id}">${['New','Contacted','Scheduled','Completed','Cancelled'].map((status) => `<option ${item.status === status ? 'selected' : ''}>${status}</option>`).join('')}</select></td><td class="p-3"><input class="followup-control w-36 rounded border border-slate-300 px-2 py-1" data-id="${item.id}" type="datetime-local" value="${toLocalDateTime(item.followUpAt)}" /><input class="assigned-control mt-2 w-36 rounded border border-slate-300 px-2 py-1" data-id="${item.id}" placeholder="Assignee" value="${escapeHtml(item.assignedTo || '')}" /><button class="save-enquiry mt-2 block text-sm font-semibold text-blue-700" data-id="${item.id}" type="button">Save follow-up</button></td></tr>`).join('') : `<tr><td class="p-4" colspan="6">No enquiries match this view.</td></tr>`;
+
+      document.querySelectorAll('.status-control').forEach((control) => {
+        control.addEventListener('change', () => updateEnquiry((control as HTMLElement).dataset.id!, { status: (control as HTMLSelectElement).value }));
+      });
+      document.querySelectorAll('.save-enquiry').forEach((button) => {
+        button.addEventListener('click', () => {
+          const id = (button as HTMLElement).dataset.id!;
+          const followUp = document.querySelector(`.followup-control[data-id="${id}"]`) as HTMLInputElement;
+          const assigned = document.querySelector(`.assigned-control[data-id="${id}"]`) as HTMLInputElement;
+          updateEnquiry(id, { assignedTo: assigned.value.trim(), followUpAt: followUp.value || null });
+        });
+      });
+    }
+
+    async function updateEnquiry(enquiryId: string, payload: Record<string, unknown>) {
+      statusText.textContent = 'Saving…';
+      statusText.className = 'mt-3 min-h-6 text-sm text-slate-600';
+      try {
+        const update = httpsCallable(getFirebaseFunctions(), 'updateEnquiry');
+        await update({ enquiryId, ...payload });
+        await loadEnquiries();
+        statusText.textContent = 'Changes saved and recorded in the audit log.';
+        statusText.className = 'mt-3 min-h-6 text-sm text-green-700';
+      } catch (error) {
+        statusText.textContent = error instanceof Error ? error.message : 'Could not save changes.';
+        statusText.className = 'mt-3 min-h-6 text-sm text-red-700';
+      }
+    }
+
+    document.querySelector('#enquiry-search')?.addEventListener('input', renderEnquiries);
+    document.querySelector('#status-filter')?.addEventListener('change', renderEnquiries);
+
+    document.querySelector('#export-button')?.addEventListener('click', () => {
+      const headers = ['id','reference','name','phone','email','city','propertyType','address','service','preferredDate','preferredTime','notes','status','assignedTo','followUpAt','createdAt'];
+      const csv = [headers.join(','), ...enquiries.map((item) => headers.map((key) => `"${String(item[key] ?? '').replace(/"/g, '""')}"`).join(','))].join('\n');
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+      link.download = 'indian-pest-control-enquiries.csv';
+      link.click();
+      URL.revokeObjectURL(link.href);
+    });
+
+    async function loadContact() {
+      const { db } = getAdminFirebase();
+      const fields = ['phone','whatsapp','email','address','hours'];
+      try {
+        const snapshot = await getDoc(doc(db, 'content/contact/details'));
+        const values: Record<string, string> = snapshot.exists() ? snapshot.data() as Record<string, string> : {};
+        document.querySelector('#contact-fields')!.innerHTML = fields.map((field) => `<label class="block text-sm font-semibold">${field}<input class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal" data-contact-field="${field}" value="${escapeHtml(values[field] || '')}" /></label>`).join('');
+      } catch {
+        document.querySelector('#contact-fields')!.innerHTML = fields.map((field) => `<label class="block text-sm font-semibold">${field}<input class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal" data-contact-field="${field}" /></label>`).join('');
+      }
+    }
+
+    document.querySelector('#save-contact')?.addEventListener('click', async () => {
+      const { db } = getAdminFirebase();
+      const values: Record<string, string> = {};
+      document.querySelectorAll('[data-contact-field]').forEach((input) => { values[(input as HTMLElement).dataset.contactField!] = (input as HTMLInputElement).value.trim(); });
+      try {
+        await setDoc(doc(db, 'content/contact/details'), { ...values, updatedAt: serverTimestamp() }, { merge: true });
+        (document.querySelector('#contact-status') as HTMLElement).textContent = 'Contact details saved.';
+      } catch (error) {
+        (document.querySelector('#contact-status') as HTMLElement).textContent = error instanceof Error ? error.message : 'Could not save contact details.';
+      }
+    });
+
+    async function loadCms(type: string) {
+      const list = document.querySelector('#cms-list') as HTMLElement;
+      list.textContent = 'Loading…';
+      try {
+        const { db } = getAdminFirebase();
+        const snapshot = await getDocs(collection(db, `content/${type}`));
+        const records = snapshot.docs.map((item) => ({ id: item.id, ...item.data() }));
+        list.innerHTML = records.length ? records.map((record) => {
+          const json = JSON.stringify(record, (key, value) => key === 'id' ? undefined : value, 2);
+          return `<article class="rounded-xl border border-slate-200 p-4"><div class="mb-2 text-xs text-slate-500">${escapeHtml(record.id)}</div><textarea class="cms-json h-36 w-full rounded-lg border border-slate-300 p-3 font-mono text-xs" data-cms-id="${escapeHtml(record.id)}">${escapeHtml(json)}</textarea><div class="mt-3 flex gap-3"><button class="cms-save text-sm font-semibold text-blue-700" data-cms-id="${escapeHtml(record.id)}" type="button">Save</button><button class="cms-delete text-sm font-semibold text-red-700" data-cms-id="${escapeHtml(record.id)}" type="button">Delete</button></div></article>`;
+        }).join('') : '<p class="text-sm text-slate-600">No records in this collection.</p>';
+
+        document.querySelectorAll('.cms-save').forEach((button) => button.addEventListener('click', () => saveCmsRecord(type, (button as HTMLElement).dataset.cmsId!)));
+        document.querySelectorAll('.cms-delete').forEach((button) => button.addEventListener('click', () => deleteCmsRecord(type, (button as HTMLElement).dataset.cmsId!)));
+      } catch (error) {
+        list.textContent = error instanceof Error ? error.message : 'Could not load content.';
+      }
+    }
+
+    async function saveCmsRecord(type: string, id: string) {
+      const textarea = document.querySelector(`textarea[data-cms-id="${CSS.escape(id)}"]`) as HTMLTextAreaElement;
+      const status = document.querySelector('#cms-status') as HTMLElement;
+      try {
+        const data = JSON.parse(textarea.value);
+        const { db } = getAdminFirebase();
+        await setDoc(doc(db, `content/${type}/${id}`), { ...data, updatedAt: serverTimestamp() }, { merge: true });
+        status.textContent = 'Record saved.';
+        status.className = 'mt-3 min-h-6 text-sm text-green-700';
+        await loadCms(type);
+      } catch (error) {
+        status.textContent = error instanceof Error ? error.message : 'Could not save the record.';
+        status.className = 'mt-3 min-h-6 text-sm text-red-700';
+      }
+    }
+
+    async function deleteCmsRecord(type: string, id: string) {
+      if (!window.confirm(`Delete this ${type} record?`)) return;
+      const status = document.querySelector('#cms-status') as HTMLElement;
+      try {
+        const { db } = getAdminFirebase();
+        await deleteDoc(doc(db, `content/${type}/${id}`));
+        status.textContent = 'Record deleted.';
+        await loadCms(type);
+      } catch (error) {
+        status.textContent = error instanceof Error ? error.message : 'Could not delete the record.';
+      }
+    }
+
+    document.querySelector('#cms-add')?.addEventListener('click', async () => {
+      const status = document.querySelector('#cms-status') as HTMLElement;
+      const defaults: Record<string, Record<string, unknown>> = {
+        services: { name: 'New service', slug: 'new-service', summary: '', includes: [] },
+        blog: { title: 'New post', slug: 'new-post', excerpt: '', body: '', published: false },
+        gallery: { title: 'New gallery item', imageUrl: '', alt: '', caption: '' },
+        testimonials: { name: 'Customer name', place: '', text: '', rating: 5 },
+        faqs: { question: 'New question', answer: '', published: true }
+      };
+      try {
+        const { db } = getAdminFirebase();
+        await addDoc(collection(db, `content/${currentCmsType}`), { ...defaults[currentCmsType], createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+        status.textContent = 'Record added.';
+        await loadCms(currentCmsType);
+      } catch (error) {
+        status.textContent = error instanceof Error ? error.message : 'Could not add the record.';
+      }
+    });
+
+    function escapeHtml(value: unknown) { return String(value ?? '').replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[character]!)); }
+    function formatDate(value: any) { if (!value) return 'No date'; const date = value.toDate ? value.toDate() : new Date(value); return Number.isNaN(date.getTime()) ? 'No date' : date.toLocaleString('en-IN'); }
+    function toLocalDateTime(value: any) { if (!value) return ''; const date = value.toDate ? value.toDate() : new Date(value); if (Number.isNaN(date.getTime())) return ''; const offset = date.getTimezoneOffset(); return new Date(date.getTime() - offset * 60000).toISOString().slice(0, 16); }
+  </script>
+</BaseLayout>

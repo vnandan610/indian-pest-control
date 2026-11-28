@@ -1,0 +1,190 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+---
+<BaseLayout title="Quote Builder | Indian Pest Control" description="Secure quote management." robots="noindex,nofollow">
+  <main class="min-h-screen bg-slate-100 p-5 md:p-8">
+    <div id="access-loading" class="grid min-h-[70vh] place-items-center text-slate-600">Checking administrator access…</div>
+
+    <div id="quote-shell" class="mx-auto hidden max-w-[1180px]">
+      <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
+        <div><a class="text-sm font-semibold text-blue-700" href="/admin">← Admin dashboard</a><h1 class="mt-2 text-3xl font-bold">Quote builder</h1></div>
+        <button id="logout-button" class="rounded-full border border-slate-300 px-4 py-2 text-sm font-semibold" type="button">Sign out</button>
+      </div>
+
+      <div class="grid gap-5 lg:grid-cols-[1fr_420px]">
+        <section class="rounded-[14px] border border-slate-200 bg-white p-5">
+          <h2 class="text-xl font-bold">Customer and quote</h2>
+          <div class="mt-5 grid gap-4 md:grid-cols-2">
+            <label class="md:col-span-2 text-sm font-semibold">Enquiry/customer<select id="customer-select" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal"><option value="">Choose an enquiry or enter manually</option></select></label>
+            <label class="text-sm font-semibold">Customer name<input id="customer-name" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal" /></label>
+            <label class="text-sm font-semibold">Email<input id="customer-email" type="email" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal" /></label>
+            <label class="text-sm font-semibold">Phone<input id="customer-phone" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal" /></label>
+            <label class="text-sm font-semibold">Valid until<input id="validity" type="date" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal" /></label>
+            <label class="md:col-span-2 text-sm font-semibold">Address<textarea id="customer-address" rows="2" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal"></textarea></label>
+          </div>
+
+          <div class="mt-7"><div class="flex items-center justify-between"><h3 class="text-lg font-bold">Line items</h3><button id="add-line" class="rounded-full border border-blue-700 px-3 py-1.5 text-sm font-semibold text-blue-700" type="button">+ Add item</button></div><div id="line-items" class="mt-3 space-y-3"></div></div>
+
+          <div class="mt-6 grid gap-4 sm:grid-cols-2">
+            <label class="text-sm font-semibold">Tax %<input id="tax-percent" type="number" min="0" step="0.01" value="18" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal" /></label>
+            <label class="text-sm font-semibold">Discount %<input id="discount-percent" type="number" min="0" step="0.01" value="0" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal" /></label>
+            <label class="text-sm font-semibold">Terms<textarea id="terms" rows="4" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal">Payment is due before treatment begins. Re-service terms apply only to the treatment scope stated in this quote.</textarea></label>
+            <label class="text-sm font-semibold">Notes<textarea id="notes" rows="4" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal"></textarea></label>
+          </div>
+
+          <div class="mt-6 flex flex-wrap gap-3"><button id="preview-button" class="rounded-full border border-blue-700 px-5 py-3 font-semibold text-blue-700" type="button">Preview quote</button><button id="create-button" class="rounded-full bg-green-700 px-5 py-3 font-semibold text-white" type="button">Generate PDF quote</button></div>
+          <p id="quote-status" class="mt-3 min-h-6 text-sm" role="status" aria-live="polite"></p>
+        </section>
+
+        <aside class="h-fit rounded-[14px] border border-slate-200 bg-white p-5">
+          <h2 class="text-xl font-bold">Quote preview</h2>
+          <div id="quote-preview" class="mt-5 border-t border-slate-200 pt-5 text-sm"></div>
+        </aside>
+      </div>
+
+      <section class="mt-6 rounded-[14px] border border-slate-200 bg-white p-5"><h2 class="text-xl font-bold">Quote history</h2><div id="quote-history" class="mt-4 overflow-x-auto text-sm">Loading…</div></section>
+    </div>
+  </main>
+
+  <script>
+    import { collection, getDocs, orderBy, query } from 'firebase/firestore';
+    import { httpsCallable } from 'firebase/functions';
+    import { observeAdmin, logoutAdmin, getAdminFirebase } from '../../lib/adminFirebase';
+    import { getFirebaseFunctions } from '../../lib/firebase';
+
+    const loading = document.querySelector('#access-loading') as HTMLElement;
+    const shell = document.querySelector('#quote-shell') as HTMLElement;
+    const lineItems = document.querySelector('#line-items') as HTMLElement;
+    const status = document.querySelector('#quote-status') as HTMLElement;
+    let enquiries: any[] = [];
+    let currentQuote: any = null;
+
+    observeAdmin(async (user, isAdmin) => {
+      if (!user || !isAdmin) { window.location.replace('/admin/login'); return; }
+      loading.classList.add('hidden');
+      shell.classList.remove('hidden');
+      await loadEnquiries();
+      await loadQuotes();
+    });
+
+    document.querySelector('#logout-button')?.addEventListener('click', async () => { await logoutAdmin(); window.location.replace('/admin/login'); });
+
+    addLine('', 1, 0);
+
+    function addLine(description = '', quantity = 1, price = 0) {
+      const row = document.createElement('div');
+      row.className = 'quote-line grid gap-2 sm:grid-cols-[1fr_90px_120px_40px]';
+      row.innerHTML = `<input class="line-description rounded-lg border border-slate-300 px-3 py-2" placeholder="Description" value="${escapeHtml(description)}" /><input class="line-quantity rounded-lg border border-slate-300 px-3 py-2" type="number" min="0.01" step="0.01" value="${quantity}" /><input class="line-price rounded-lg border border-slate-300 px-3 py-2" type="number" min="0" step="0.01" value="${price}" /><button class="remove-line rounded-lg text-red-700" type="button" aria-label="Remove line">×</button>`;
+      lineItems.append(row);
+      row.querySelector('.remove-line')?.addEventListener('click', () => { row.remove(); renderPreview(); });
+      row.querySelectorAll('input').forEach((input) => input.addEventListener('input', renderPreview));
+      renderPreview();
+    }
+
+    document.querySelector('#add-line')?.addEventListener('click', () => addLine());
+
+    async function loadEnquiries() {
+      const { db } = getAdminFirebase();
+      const snapshot = await getDocs(query(collection(db, 'enquiries'), orderBy('createdAt', 'desc')));
+      enquiries = snapshot.docs.map((item) => ({ id: item.id, ...item.data() }));
+      const select = document.querySelector('#customer-select') as HTMLSelectElement;
+      select.innerHTML = '<option value="">Choose an enquiry or enter manually</option>' + enquiries.map((item) => `<option value="${item.id}">${escapeHtml(item.reference || item.id)} — ${escapeHtml(item.name || '')} — ${escapeHtml(item.service || '')}</option>`).join('');
+    }
+
+    document.querySelector('#customer-select')?.addEventListener('change', (event) => {
+      const item = enquiries.find((enquiry) => enquiry.id === (event.target as HTMLSelectElement).value);
+      if (!item) return;
+      (document.querySelector('#customer-name') as HTMLInputElement).value = item.name || '';
+      (document.querySelector('#customer-email') as HTMLInputElement).value = item.email || '';
+      (document.querySelector('#customer-phone') as HTMLInputElement).value = item.phone || '';
+      (document.querySelector('#customer-address') as HTMLInputElement).value = item.address || '';
+      if (!lineItems.querySelector('.line-description')?.value) addLine(item.service || '', 1, 0);
+      renderPreview();
+    });
+
+    ['tax-percent','discount-percent','terms','notes','customer-name','customer-email','customer-phone','customer-address','validity'].forEach((id) => document.querySelector(`#${id}`)?.addEventListener('input', renderPreview));
+
+    function readLines() {
+      return Array.from(document.querySelectorAll('.quote-line')).map((row) => ({
+        description: (row.querySelector('.line-description') as HTMLInputElement).value.trim(),
+        quantity: Number((row.querySelector('.line-quantity') as HTMLInputElement).value),
+        price: Number((row.querySelector('.line-price') as HTMLInputElement).value)
+      }));
+    }
+
+    function calculate() {
+      const items = readLines();
+      const subtotal = items.reduce((sum, item) => sum + ((Number.isFinite(item.quantity) ? item.quantity : 0) * (Number.isFinite(item.price) ? item.price : 0)), 0);
+      const discountPercent = Number((document.querySelector('#discount-percent') as HTMLInputElement).value) || 0;
+      const taxPercent = Number((document.querySelector('#tax-percent') as HTMLInputElement).value) || 0;
+      const discount = subtotal * discountPercent / 100;
+      const taxable = subtotal - discount;
+      const tax = taxable * taxPercent / 100;
+      return { items, subtotal, discount, tax, total: taxable + tax };
+    }
+
+    function renderPreview() {
+      const totals = calculate();
+      document.querySelector('#quote-preview')!.innerHTML = `<div class="mb-4"><strong class="block text-base">Indian Pest Control</strong><span class="text-slate-500">Delhi NCR pest management</span></div><strong>Customer</strong><p class="mb-4 text-slate-600">${escapeHtml((document.querySelector('#customer-name') as HTMLInputElement).value || 'Not selected')}<br>${escapeHtml((document.querySelector('#customer-address') as HTMLInputElement).value)}</p>${totals.items.map((item) => `<div class="flex justify-between gap-3 border-t py-2"><span>${escapeHtml(item.description || 'Untitled item')}<br><small class="text-slate-500">${item.quantity || 0} × INR ${(item.price || 0).toFixed(2)}</small></span><strong>INR ${(item.quantity * item.price || 0).toFixed(2)}</strong></div>`).join('')}<div class="mt-3 border-t pt-3"><p class="flex justify-between"><span>Subtotal</span><strong>INR ${totals.subtotal.toFixed(2)}</strong></p><p class="flex justify-between"><span>Discount</span><strong>INR ${totals.discount.toFixed(2)}</strong></p><p class="flex justify-between"><span>Tax</span><strong>INR ${totals.tax.toFixed(2)}</strong></p><p class="mt-2 flex justify-between border-t pt-3 text-lg"><span>Total</span><strong>INR ${totals.total.toFixed(2)}</strong></p></div>`;
+    }
+
+    document.querySelector('#preview-button')?.addEventListener('click', renderPreview);
+
+    document.querySelector('#create-button')?.addEventListener('click', async () => {
+      const selected = (document.querySelector('#customer-select') as HTMLSelectElement).value;
+      const payload = {
+        enquiryId: selected || null,
+        customerName: (document.querySelector('#customer-name') as HTMLInputElement).value,
+        customerEmail: (document.querySelector('#customer-email') as HTMLInputElement).value,
+        customerPhone: (document.querySelector('#customer-phone') as HTMLInputElement).value,
+        customerAddress: (document.querySelector('#customer-address') as HTMLInputElement).value,
+        validity: (document.querySelector('#validity') as HTMLInputElement).value,
+        terms: (document.querySelector('#terms') as HTMLTextAreaElement).value,
+        notes: (document.querySelector('#notes') as HTMLTextAreaElement).value,
+        taxPercent: (document.querySelector('#tax-percent') as HTMLInputElement).value,
+        discountPercent: (document.querySelector('#discount-percent') as HTMLInputElement).value,
+        items: readLines()
+      };
+
+      status.textContent = 'Generating secure PDF quote…';
+      status.className = 'mt-3 min-h-6 text-sm text-slate-600';
+      try {
+        const create = httpsCallable(getFirebaseFunctions(), 'createQuote');
+        const result = await create(payload) as any;
+        currentQuote = result.data;
+        status.textContent = `Created ${result.data.reference} for INR ${Number(result.data.total).toFixed(2)}.`;
+        status.className = 'mt-3 min-h-6 text-sm text-green-700';
+        await loadQuotes();
+      } catch (error) {
+        status.textContent = error instanceof Error ? error.message : 'Could not create the quote.';
+        status.className = 'mt-3 min-h-6 text-sm text-red-700';
+      }
+    });
+
+    async function loadQuotes() {
+      const { db } = getAdminFirebase();
+      const snapshot = await getDocs(query(collection(db, 'quotes'), orderBy('createdAt', 'desc')));
+      const quotes = snapshot.docs.map((item) => ({ id: item.id, ...item.data() }));
+      document.querySelector('#quote-history')!.innerHTML = quotes.length ? `<table class="w-full text-left"><thead><tr class="border-b"><th class="p-3">Reference</th><th>Customer</th><th>Total</th><th>Status</th><th>Created</th><th>Action</th></tr></thead><tbody>${quotes.map((quote) => `<tr class="border-b"><td class="p-3"><strong>${escapeHtml(quote.reference)}</strong></td><td>${escapeHtml(quote.customerName)}</td><td>INR ${Number(quote.total).toFixed(2)}</td><td>${escapeHtml(quote.status)}</td><td>${formatDate(quote.createdAt)}</td><td><button class="send-quote text-sm font-semibold text-blue-700" data-quote-id="${quote.id}" type="button" ${quote.customerEmail ? '' : 'disabled'}>Email PDF</button></td></tr>`).join('')}</tbody></table>` : 'No quotes yet.';
+      document.querySelectorAll('.send-quote').forEach((button) => button.addEventListener('click', () => sendQuote((button as HTMLElement).dataset.quoteId!)));
+    }
+
+    async function sendQuote(quoteId: string) {
+      status.textContent = 'Sending quote PDF…';
+      status.className = 'mt-3 min-h-6 text-sm text-slate-600';
+      try {
+        const send = httpsCallable(getFirebaseFunctions(), 'sendQuote');
+        await send({ quoteId });
+        status.textContent = 'Quote PDF sent and status recorded.';
+        status.className = 'mt-3 min-h-6 text-sm text-green-700';
+        await loadQuotes();
+      } catch (error) {
+        status.textContent = error instanceof Error ? error.message : 'Could not send the quote.';
+        status.className = 'mt-3 min-h-6 text-sm text-red-700';
+      }
+    }
+
+    function escapeHtml(value: unknown) { return String(value ?? '').replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[character]!)); }
+    function formatDate(value: any) { if (!value) return '—'; const date = value.toDate ? value.toDate() : new Date(value); return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString('en-IN'); }
+  </script>
+</BaseLayout>
