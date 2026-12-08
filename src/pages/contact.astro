@@ -17,12 +17,18 @@ const whatsappHref = whatsapp ? `https://wa.me/${whatsapp.replace(/[^\d]/g, '')}
     <p class="mt-4 max-w-2xl text-lg text-slate-600">Request an inspection or ask for a quote. We serve Delhi, Gurugram, Noida, Greater Noida, Ghaziabad and Faridabad.</p>
 
     <div id="contact-actions" class="mt-8 grid gap-5 md:grid-cols-3">
-      <a href={callHref} class="rounded-[14px] border border-slate-200 p-6"><span class="text-sm font-semibold text-slate-500">Phone</span><strong class="mt-2 block text-lg text-blue-700">{phone || 'Configure contact number'}</strong></a>
-      <a href={whatsappHref} target={whatsapp ? '_blank' : undefined} rel="noopener" class="rounded-[14px] border border-slate-200 p-6"><span class="text-sm font-semibold text-slate-500">WhatsApp</span><strong class="mt-2 block text-lg text-[#167a43]">Start a conversation</strong></a>
-      {email ? <a href={`mailto:${email}`} class="rounded-[14px] border border-slate-200 p-6"><span class="text-sm font-semibold text-slate-500">Email</span><strong class="mt-2 block text-lg text-blue-700">{email}</strong></a> : <div class="rounded-[14px] border border-slate-200 p-6"><span class="text-sm font-semibold text-slate-500">Email</span><strong class="mt-2 block text-lg">Configure in environment</strong></div>}
+      <a href={callHref} class="rounded-[14px] border border-slate-200 p-6 transition hover:border-blue-700 hover:shadow-md"><span class="text-sm font-semibold text-slate-500">Phone (8 AM – 9 PM)</span><strong class="mt-2 block text-lg text-blue-700">{phone || 'Configure contact number'}</strong></a>
+      <a href={whatsappHref} target={whatsapp ? '_blank' : undefined} rel="noopener" class="rounded-[14px] border border-slate-200 p-6 transition hover:border-[#167a43] hover:shadow-md"><span class="text-sm font-semibold text-slate-500">WhatsApp</span><strong class="mt-2 block text-lg text-[#167a43]">Start a conversation →</strong></a>
+      {email ? <a href={`mailto:${email}`} class="rounded-[14px] border border-slate-200 p-6 transition hover:border-blue-700 hover:shadow-md"><span class="text-sm font-semibold text-slate-500">Email</span><strong class="mt-2 block text-lg text-blue-700">{email}</strong></a> : <div class="rounded-[14px] border border-slate-200 p-6"><span class="text-sm font-semibold text-slate-500">Email</span><strong class="mt-2 block text-lg">Configure in environment</strong></div>}
     </div>
 
-    <div class="mt-10"><EnquiryForm /></div>
+    <div class="mt-10">
+      <EnquiryForm
+        defaultRequestType="inspection"
+        heading="Book an inspection or request a quote"
+        subtitle="Your details go securely to our team. Switch between Quote and Inspection anytime."
+      />
+    </div>
   </main>
   <Footer />
 </BaseLayout>

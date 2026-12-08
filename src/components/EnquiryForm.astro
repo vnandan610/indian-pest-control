@@ -1,48 +1,353 @@
-<section class="rounded-[20px] border border-slate-200 bg-white p-5 shadow-sm md:p-7" aria-labelledby="enquiry-heading">
-  <h2 id="enquiry-heading" class="text-2xl font-bold">Request an inspection or quote</h2>
-  <p class="mt-2 text-sm text-slate-600">Your details go securely to our team. Fields marked * are required.</p>
+---
+import { services } from '@data/services';
+
+interface Props {
+  defaultRequestType?: 'quote' | 'inspection';
+  heading?: string;
+  subtitle?: string;
+  showEstimator?: boolean;
+}
+
+const {
+  defaultRequestType = 'quote',
+  heading = defaultRequestType === 'quote' ? 'Request a customised quote' : 'Request an inspection or quote',
+  subtitle = 'Share your property details below. Fields marked * are required.',
+  showEstimator = true
+} = Astro.props;
+
+const serviceOptions = services.map((s) => ({ slug: s.slug, name: s.name }));
+---
+<section class="rounded-[22px] border border-slate-200 bg-white p-5 shadow-sm md:p-8" aria-labelledby="enquiry-heading" data-default-intent={defaultRequestType}>
+  <div class="flex flex-wrap items-start justify-between gap-4">
+    <div>
+      <h2 id="enquiry-heading" class="text-2xl font-bold text-ink">{heading}</h2>
+      <p class="mt-1.5 text-sm text-slate-600">{subtitle}</p>
+    </div>
+
+    <div class="inline-flex rounded-full border border-slate-200 bg-slate-50 p-1" role="group" aria-label="Request type">
+      <button type="button" class="intent-toggle rounded-full px-4 py-1.5 text-xs font-semibold transition" data-intent="quote">Request Quote</button>
+      <button type="button" class="intent-toggle rounded-full px-4 py-1.5 text-xs font-semibold transition" data-intent="inspection">Book Inspection</button>
+    </div>
+  </div>
+
+  <div id="enquiry-success" class="mt-6 hidden rounded-2xl border border-green-700/20 bg-mint p-6 text-center" role="status" aria-live="polite">
+    <div class="mx-auto grid h-12 w-12 place-items-center rounded-full bg-green-700 text-xl text-white">✓</div>
+    <h3 class="mt-3 text-2xl font-bold text-green-950">Request received!</h3>
+    <p class="mt-2 text-sm text-slate-700">Your reference number is</p>
+    <div class="mt-2 inline-flex items-center gap-2 rounded-full border border-green-700/25 bg-white px-4 py-1.5">
+      <strong id="success-reference" class="font-mono text-base text-green-900">IPC-00000000</strong>
+      <button id="copy-reference" type="button" class="rounded-full bg-mint px-2.5 py-0.5 text-xs font-semibold text-green-900 hover:bg-green-700 hover:text-white">Copy</button>
+    </div>
+    <p id="success-summary" class="mx-auto mt-3 max-w-md text-sm text-slate-600"></p>
+    <button id="new-request-button" type="button" class="mt-5 rounded-full border border-green-700 bg-white px-5 py-2.5 text-sm font-semibold text-green-900 transition hover:bg-green-700 hover:text-white">Submit another request</button>
+  </div>
 
   <form id="enquiry-form" class="mt-6" novalidate>
+    <input type="hidden" id="requestType" name="requestType" value={defaultRequestType} />
+
     <div class="grid gap-4 md:grid-cols-2">
-      <div><label class="mb-1 block text-sm font-semibold" for="name">Full name *</label><input class="w-full rounded-lg border border-slate-300 px-3 py-2.5" id="name" name="name" autocomplete="name" /><p class="mt-1 min-h-5 text-sm text-red-700" data-error="name"></p></div>
-      <div><label class="mb-1 block text-sm font-semibold" for="phone">Mobile number *</label><input class="w-full rounded-lg border border-slate-300 px-3 py-2.5" id="phone" name="phone" inputmode="numeric" maxlength="10" autocomplete="tel" /><p class="mt-1 min-h-5 text-sm text-red-700" data-error="phone"></p></div>
-      <div><label class="mb-1 block text-sm font-semibold" for="email">Email</label><input class="w-full rounded-lg border border-slate-300 px-3 py-2.5" id="email" name="email" type="email" autocomplete="email" /><p class="mt-1 min-h-5 text-sm text-red-700" data-error="email"></p></div>
-      <div><label class="mb-1 block text-sm font-semibold" for="city">City *</label><select class="w-full rounded-lg border border-slate-300 px-3 py-2.5" id="city" name="city"><option value="">Select city</option>{['Delhi','Gurugram','Noida','Greater Noida','Ghaziabad','Faridabad'].map(city => <option>{city}</option>)}</select><p class="mt-1 min-h-5 text-sm text-red-700" data-error="city"></p></div>
-      <div><label class="mb-1 block text-sm font-semibold" for="propertyType">Property type *</label><select class="w-full rounded-lg border border-slate-300 px-3 py-2.5" id="propertyType" name="propertyType"><option value="">Select property type</option>{['Residential','Commercial','Industrial','Institutional'].map(type => <option>{type}</option>)}</select><p class="mt-1 min-h-5 text-sm text-red-700" data-error="propertyType"></p></div>
-      <div><label class="mb-1 block text-sm font-semibold" for="service">Service needed *</label><select class="w-full rounded-lg border border-slate-300 px-3 py-2.5" id="service" name="service"><option value="">Select service</option>{['Cockroach Control','Rodent Control','Termite Control','Bedbug Control','Mosquito Control','Fumigation','Wood Borer Control','General Pest Control'].map(service => <option>{service}</option>)}</select><p class="mt-1 min-h-5 text-sm text-red-700" data-error="service"></p></div>
-      <div class="md:col-span-2"><label class="mb-1 block text-sm font-semibold" for="address">Property address *</label><input class="w-full rounded-lg border border-slate-300 px-3 py-2.5" id="address" name="address" autocomplete="street-address" /><p class="mt-1 min-h-5 text-sm text-red-700" data-error="address"></p></div>
-      <div><label class="mb-1 block text-sm font-semibold" for="preferredDate">Preferred date *</label><input class="w-full rounded-lg border border-slate-300 px-3 py-2.5" id="preferredDate" name="preferredDate" type="date" /><p class="mt-1 min-h-5 text-sm text-red-700" data-error="preferredDate"></p></div>
-      <div><label class="mb-1 block text-sm font-semibold" for="preferredTime">Preferred time *</label><select class="w-full rounded-lg border border-slate-300 px-3 py-2.5" id="preferredTime" name="preferredTime"><option value="">Select time</option>{['8:00 AM – 10:00 AM','10:00 AM – 12:00 PM','12:00 PM – 3:00 PM','3:00 PM – 6:00 PM'].map(time => <option>{time}</option>)}</select><p class="mt-1 min-h-5 text-sm text-red-700" data-error="preferredTime"></p></div>
-      <div class="md:col-span-2"><label class="mb-1 block text-sm font-semibold" for="photo">Photo (optional, under 3 MB)</label><input class="w-full rounded-lg border border-slate-300 px-3 py-2.5" id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" /><p class="mt-1 min-h-5 text-sm text-slate-500" id="photo-status"></p></div>
-      <div class="md:col-span-2"><label class="mb-1 block text-sm font-semibold" for="notes">Notes</label><textarea class="w-full rounded-lg border border-slate-300 px-3 py-2.5" id="notes" name="notes" rows="3"></textarea></div>
-      <div class="hidden" aria-hidden="true"><label for="website">Website</label><input id="website" name="website" tabindex="-1" autocomplete="off" /></div>
+      <div>
+        <label class="mb-1 block text-sm font-semibold" for="service">Service needed *</label>
+        <select class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5" id="service" name="service">
+          <option value="">Select service</option>
+          {serviceOptions.map((service) => (
+            <option value={service.name} data-slug={service.slug}>{service.name}</option>
+          ))}
+        </select>
+        <p class="mt-1 min-h-5 text-xs text-red-700" data-error="service"></p>
+      </div>
+
+      <div>
+        <label class="mb-1 block text-sm font-semibold" for="propertyType">Property type *</label>
+        <select class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5" id="propertyType" name="propertyType">
+          <option value="">Select property type</option>
+          {['Residential', 'Commercial', 'Industrial', 'Institutional'].map((type) => (
+            <option value={type}>{type}</option>
+          ))}
+        </select>
+        <p class="mt-1 min-h-5 text-xs text-red-700" data-error="propertyType"></p>
+      </div>
+
+      <div class="md:col-span-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <label class="mb-1 block text-sm font-semibold" for="areaSqFt">Approximate area in sq ft <span class="font-normal text-slate-500">(optional — helps estimate quote)</span></label>
+          <div class="mb-1 flex flex-wrap gap-1.5">
+            {[
+              ['Up to 1,000', '900'],
+              ['1,500 sq ft', '1500'],
+              ['3,000 sq ft', '3000'],
+              ['6,000+ sq ft', '6000']
+            ].map(([label, val]) => (
+              <button type="button" class="area-chip rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-medium text-slate-700 transition hover:border-green-700 hover:bg-mint hover:text-green-900" data-area={val}>{label}</button>
+            ))}
+          </div>
+        </div>
+        <input class="w-full rounded-lg border border-slate-300 px-3 py-2.5" id="areaSqFt" name="areaSqFt" type="number" min="1" max="1000000" placeholder="e.g. 1200" />
+        <p class="mt-1 min-h-5 text-xs text-red-700" data-error="areaSqFt"></p>
+      </div>
+
+      {showEstimator && (
+        <div id="estimate-banner" class="hidden rounded-xl border border-green-700/20 bg-mint/70 p-4 md:col-span-2" aria-live="polite">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wide text-green-900">Indicative quote range</span>
+              <p id="estimate-range" class="mt-0.5 font-serif text-2xl font-bold text-green-950">INR 0 – INR 0</p>
+            </div>
+            <span id="estimate-basis" class="rounded-full bg-white px-3 py-1 text-xs font-semibold text-green-900"></span>
+          </div>
+          <p id="estimate-note" class="mt-1.5 text-xs text-slate-700"></p>
+          <p class="mt-1 text-[11px] text-slate-500">Ballpark estimate only. Final written quotation is confirmed after reviewing infestation scope.</p>
+        </div>
+      )}
+
+      <div>
+        <label class="mb-1 block text-sm font-semibold" for="name">Full name *</label>
+        <input class="w-full rounded-lg border border-slate-300 px-3 py-2.5" id="name" name="name" autocomplete="name" placeholder="e.g. Aarav Sharma" />
+        <p class="mt-1 min-h-5 text-xs text-red-700" data-error="name"></p>
+      </div>
+
+      <div>
+        <label class="mb-1 block text-sm font-semibold" for="phone">Mobile number *</label>
+        <input class="w-full rounded-lg border border-slate-300 px-3 py-2.5" id="phone" name="phone" inputmode="tel" maxlength="15" autocomplete="tel" placeholder="10-digit mobile (e.g. 9810012345)" />
+        <p class="mt-1 min-h-5 text-xs text-red-700" data-error="phone"></p>
+      </div>
+
+      <div>
+        <label class="mb-1 block text-sm font-semibold" for="email">Email <span id="email-hint" class="font-normal text-slate-500">(recommended for PDF quote)</span></label>
+        <input class="w-full rounded-lg border border-slate-300 px-3 py-2.5" id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" />
+        <p class="mt-1 min-h-5 text-xs text-red-700" data-error="email"></p>
+      </div>
+
+      <div>
+        <label class="mb-1 block text-sm font-semibold" for="city">City *</label>
+        <select class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5" id="city" name="city">
+          <option value="">Select city</option>
+          {['Delhi', 'Gurugram', 'Noida', 'Greater Noida', 'Ghaziabad', 'Faridabad'].map((city) => (
+            <option value={city}>{city}</option>
+          ))}
+        </select>
+        <p class="mt-1 min-h-5 text-xs text-red-700" data-error="city"></p>
+      </div>
+
+      <div class="md:col-span-2">
+        <label class="mb-1 block text-sm font-semibold" for="address">Property address *</label>
+        <input class="w-full rounded-lg border border-slate-300 px-3 py-2.5" id="address" name="address" autocomplete="street-address" placeholder="House / Flat / Plot no., Sector / Locality" />
+        <p class="mt-1 min-h-5 text-xs text-red-700" data-error="address"></p>
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between gap-2">
+          <label class="mb-1 block text-sm font-semibold" for="preferredDate">Preferred date *</label>
+          <div class="mb-1 flex gap-1.5">
+            <button type="button" class="date-chip rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-medium text-slate-700 hover:border-green-700 hover:bg-mint" data-offset="0">Today</button>
+            <button type="button" class="date-chip rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-medium text-slate-700 hover:border-green-700 hover:bg-mint" data-offset="1">Tomorrow</button>
+          </div>
+        </div>
+        <input class="w-full rounded-lg border border-slate-300 px-3 py-2.5" id="preferredDate" name="preferredDate" type="date" />
+        <p class="mt-1 min-h-5 text-xs text-red-700" data-error="preferredDate"></p>
+      </div>
+
+      <div>
+        <label class="mb-1 block text-sm font-semibold" for="preferredTime">Preferred time slot *</label>
+        <select class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5" id="preferredTime" name="preferredTime">
+          <option value="">Select time</option>
+          {['8:00 AM – 10:00 AM', '10:00 AM – 12:00 PM', '12:00 PM – 3:00 PM', '3:00 PM – 6:00 PM'].map((time) => (
+            <option value={time}>{time}</option>
+          ))}
+        </select>
+        <p class="mt-1 min-h-5 text-xs text-red-700" data-error="preferredTime"></p>
+      </div>
+
+      <div class="md:col-span-2">
+        <label class="mb-1 block text-sm font-semibold" for="photo">Photo of pest activity <span class="font-normal text-slate-500">(optional, JPEG/PNG/WebP under 3 MB)</span></label>
+        <input class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm file:mr-3 file:rounded-full file:border-0 file:bg-mint file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-green-900" id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" />
+        <div id="photo-preview-wrap" class="mt-2 hidden items-center gap-3 rounded-lg border border-slate-200 bg-slate-50 p-2.5">
+          <img id="photo-preview" src="" alt="Selected pest photo preview" class="h-14 w-14 rounded-md object-cover" />
+          <div class="flex-1 text-xs text-slate-600" id="photo-status"></div>
+          <button id="remove-photo" type="button" class="rounded-full border border-slate-300 bg-white px-3 py-1 text-xs font-semibold text-slate-700 hover:bg-red-50 hover:text-red-700">Remove</button>
+        </div>
+        <p id="photo-error" class="mt-1 min-h-5 text-xs text-red-700" data-error="photo"></p>
+      </div>
+
+      <div class="md:col-span-2">
+        <label class="mb-1 block text-sm font-semibold" for="notes">Problem details / notes</label>
+        <textarea class="w-full rounded-lg border border-slate-300 px-3 py-2.5" id="notes" name="notes" rows="3" placeholder="Tell us where you noticed pests, how long it has been going on, or any special instructions (kids/pets, timing)."></textarea>
+      </div>
+
+      <div class="hidden" aria-hidden="true">
+        <label for="website">Website</label>
+        <input id="website" name="website" tabindex="-1" autocomplete="off" />
+      </div>
     </div>
 
     <p id="form-status" class="mt-2 min-h-6 text-sm" role="status" aria-live="polite"></p>
-    <button id="submit-button" type="submit" class="mt-2 w-full rounded-full bg-green-700 px-6 py-3.5 font-semibold text-white transition hover:bg-green-900 disabled:cursor-not-allowed disabled:opacity-60">Submit request</button>
+    <button id="submit-button" type="submit" class="mt-2 w-full rounded-full bg-green-700 px-6 py-3.5 font-semibold text-white shadow-lg shadow-green-700/15 transition hover:bg-green-900 disabled:cursor-not-allowed disabled:opacity-60">
+      {defaultRequestType === 'quote' ? 'Request my quote' : 'Book free inspection'}
+    </button>
   </form>
 </section>
 
 <script>
-  import { submitEnquiry } from '../lib/firebase.ts';
-  import { validateEnquiry } from '../lib/enquiryValidation.js';
+  import { submitEnquiry, formatFirebaseError } from '../lib/firebase.ts';
+  import { validateEnquiry, normalizeIndianPhone } from '../lib/enquiryValidation.js';
+  import { estimateQuoteRange } from '../lib/quoteEstimate.js';
 
+  const container = document.querySelector('[data-default-intent]') as HTMLElement | null;
   const form = document.querySelector('#enquiry-form') as HTMLFormElement;
   const status = document.querySelector('#form-status') as HTMLElement;
   const submitButton = document.querySelector('#submit-button') as HTMLButtonElement;
+  const requestTypeInput = document.querySelector('#requestType') as HTMLInputElement;
+  const serviceSelect = document.querySelector('#service') as HTMLSelectElement;
+  const propertyTypeSelect = document.querySelector('#propertyType') as HTMLSelectElement;
+  const areaInput = document.querySelector('#areaSqFt') as HTMLInputElement;
+  const citySelect = document.querySelector('#city') as HTMLSelectElement;
+  const phoneInput = document.querySelector('#phone') as HTMLInputElement;
   const dateInput = document.querySelector('#preferredDate') as HTMLInputElement;
   const photoInput = document.querySelector('#photo') as HTMLInputElement;
+  const photoPreviewWrap = document.querySelector('#photo-preview-wrap') as HTMLElement;
+  const photoPreviewImg = document.querySelector('#photo-preview') as HTMLImageElement;
   const photoStatus = document.querySelector('#photo-status') as HTMLElement;
+  const photoError = document.querySelector('#photo-error') as HTMLElement;
+  const estimateBanner = document.querySelector('#estimate-banner') as HTMLElement | null;
+  const estimateRange = document.querySelector('#estimate-range') as HTMLElement | null;
+  const estimateBasis = document.querySelector('#estimate-basis') as HTMLElement | null;
+  const estimateNote = document.querySelector('#estimate-note') as HTMLElement | null;
+  const successBox = document.querySelector('#enquiry-success') as HTMLElement;
+  const successRef = document.querySelector('#success-reference') as HTMLElement;
+  const successSummary = document.querySelector('#success-summary') as HTMLElement;
 
-  if (dateInput) dateInput.min = new Date().toISOString().slice(0, 10);
+  function getLocalDateIso(offsetDays = 0): string {
+    const d = new Date();
+    d.setDate(d.getDate() + offsetDays);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  const todayLocal = getLocalDateIso(0);
+  if (dateInput) {
+    dateInput.min = todayLocal;
+    if (!dateInput.value) dateInput.value = getLocalDateIso(1);
+  }
+
+  function setIntent(intent: 'quote' | 'inspection') {
+    if (!requestTypeInput) return;
+    requestTypeInput.value = intent;
+    document.querySelectorAll('.intent-toggle').forEach((btn) => {
+      const active = (btn as HTMLElement).dataset.intent === intent;
+      btn.classList.toggle('bg-green-700', active);
+      btn.classList.toggle('text-white', active);
+      btn.classList.toggle('text-slate-600', !active);
+    });
+    if (submitButton && !submitButton.disabled) {
+      submitButton.textContent = intent === 'quote' ? 'Request my quote' : 'Book free inspection';
+    }
+  }
+
+  // Initialize from URL query parameters (?service=..., ?intent=..., ?city=..., ?area=...)
+  const params = new URLSearchParams(window.location.search);
+  const initialIntent = params.get('intent') || params.get('type') || container?.dataset.defaultIntent || 'quote';
+  setIntent(initialIntent === 'inspection' ? 'inspection' : 'quote');
+
+  const serviceParam = params.get('service');
+  if (serviceParam && serviceSelect) {
+    const target = serviceParam.trim().toLowerCase();
+    const matched = Array.from(serviceSelect.options).find(
+      (opt) => opt.value.toLowerCase() === target || (opt.dataset.slug || '').toLowerCase() === target
+    );
+    if (matched) serviceSelect.value = matched.value;
+  }
+
+  const cityParam = params.get('city');
+  if (cityParam && citySelect) {
+    const matchedCity = Array.from(citySelect.options).find((opt) => opt.value.toLowerCase() === cityParam.trim().toLowerCase());
+    if (matchedCity) citySelect.value = matchedCity.value;
+  }
+
+  const areaParam = params.get('area');
+  if (areaParam && areaInput && Number(areaParam) > 0) {
+    areaInput.value = String(Math.round(Number(areaParam)));
+  }
+
+  document.querySelectorAll('.intent-toggle').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const intent = (btn as HTMLElement).dataset.intent === 'inspection' ? 'inspection' : 'quote';
+      setIntent(intent);
+    });
+  });
+
+  document.querySelectorAll('.area-chip').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      areaInput.value = (chip as HTMLElement).dataset.area || '';
+      updateEstimate();
+    });
+  });
+
+  document.querySelectorAll('.date-chip').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      const offset = Number((chip as HTMLElement).dataset.offset || '0');
+      dateInput.value = getLocalDateIso(offset);
+    });
+  });
+
+  phoneInput?.addEventListener('blur', () => {
+    const normalized = normalizeIndianPhone(phoneInput.value);
+    if (normalized) phoneInput.value = normalized;
+  });
+
+  function updateEstimate() {
+    if (!estimateBanner || !estimateRange || !estimateBasis || !estimateNote) return;
+    const estimate = estimateQuoteRange({
+      service: serviceSelect?.value,
+      propertyType: propertyTypeSelect?.value || 'Residential',
+      areaSqFt: areaInput?.value
+    });
+
+    if (!estimate) {
+      estimateBanner.classList.add('hidden');
+      return;
+    }
+
+    estimateBanner.classList.remove('hidden');
+    estimateRange.textContent = `INR ${estimate.min.toLocaleString('en-IN')} – INR ${estimate.max.toLocaleString('en-IN')}`;
+    estimateBasis.textContent = estimate.isDefaultArea
+      ? `Based on ~1,000 sq ft`
+      : `For ${estimate.areaUsed.toLocaleString('en-IN')} sq ft`;
+    estimateNote.textContent = estimate.note;
+  }
+
+  serviceSelect?.addEventListener('change', updateEstimate);
+  propertyTypeSelect?.addEventListener('change', updateEstimate);
+  areaInput?.addEventListener('input', updateEstimate);
+  updateEstimate();
 
   let photoBase64 = '';
+
+  function clearPhoto() {
+    photoBase64 = '';
+    if (photoInput) photoInput.value = '';
+    if (photoStatus) photoStatus.textContent = '';
+    if (photoError) photoError.textContent = '';
+    if (photoPreviewWrap) {
+      photoPreviewWrap.classList.add('hidden');
+      photoPreviewWrap.classList.remove('flex');
+    }
+    if (photoPreviewImg) photoPreviewImg.src = '';
+  }
+
+  document.querySelector('#remove-photo')?.addEventListener('click', clearPhoto);
 
   photoInput?.addEventListener('change', async () => {
     const file = photoInput.files?.[0];
     photoBase64 = '';
-    if (!file) { if (photoStatus) photoStatus.textContent = ''; return; }
-    if (file.size > 3_000_000) { if (photoStatus) photoStatus.textContent = 'The photo must be under 3 MB.'; photoInput.value = ''; return; }
+    if (photoError) photoError.textContent = '';
+    if (!file) {
+      clearPhoto();
+      return;
+    }
+    if (file.size > 3_000_000) {
+      clearPhoto();
+      if (photoError) photoError.textContent = 'The photo must be under 3 MB.';
+      return;
+    }
 
     try {
       const bitmap = await createImageBitmap(file);
@@ -51,33 +356,75 @@
       canvas.width = Math.round(bitmap.width * scale);
       canvas.height = Math.round(bitmap.height * scale);
       canvas.getContext('2d')?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      bitmap.close();
       photoBase64 = canvas.toDataURL('image/jpeg', 0.72);
-      if (photoStatus) photoStatus.textContent = 'Photo ready to attach.';
+
+      if (photoPreviewImg) photoPreviewImg.src = photoBase64;
+      if (photoPreviewWrap) {
+        photoPreviewWrap.classList.remove('hidden');
+        photoPreviewWrap.classList.add('flex');
+      }
+      if (photoStatus) {
+        const kb = Math.round((photoBase64.length * 3) / 4 / 1024);
+        photoStatus.textContent = `${file.name} ready (~${kb} KB compressed).`;
+      }
     } catch {
-      if (photoStatus) photoStatus.textContent = 'This image could not be prepared.';
-      photoInput.value = '';
+      clearPhoto();
+      if (photoError) photoError.textContent = 'This image could not be prepared. Please choose a JPEG, PNG, or WebP image.';
     }
   });
 
-  form?.addEventListener('submit', async (event) => {
-    event.preventDefault();
-
-    const data = Object.fromEntries(new FormData(form).entries());
-    const result = validateEnquiry({ ...data, photoBase64 });
-
+  function clearFieldErrors() {
     document.querySelectorAll('[data-error]').forEach((element) => { element.textContent = ''; });
     document.querySelectorAll('[aria-invalid="true"]').forEach((element) => element.removeAttribute('aria-invalid'));
+  }
 
-    Object.entries(result.errors).forEach(([field, message]) => {
+  function applyFieldErrors(errors: object) {
+    Object.entries(errors).forEach(([field, message]) => {
       const error = document.querySelector(`[data-error="${field}"]`);
       if (error) error.textContent = String(message);
-
       const input = form.elements.namedItem(field);
       if (input instanceof HTMLElement) input.setAttribute('aria-invalid', 'true');
     });
+  }
+
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    clearFieldErrors();
+
+    const rawEntries = Object.fromEntries(new FormData(form).entries()) as Record<string, string>;
+    const normalizedPhone = normalizeIndianPhone(rawEntries.phone || '');
+    if (normalizedPhone) {
+      rawEntries.phone = normalizedPhone;
+      if (phoneInput) phoneInput.value = normalizedPhone;
+    }
+
+    const payload = {
+      requestType: (rawEntries.requestType === 'inspection' ? 'inspection' : 'quote') as 'quote' | 'inspection',
+      name: rawEntries.name || '',
+      phone: rawEntries.phone || '',
+      email: rawEntries.email || '',
+      city: rawEntries.city || '',
+      propertyType: rawEntries.propertyType || '',
+      areaSqFt: rawEntries.areaSqFt || '',
+      service: rawEntries.service || '',
+      address: rawEntries.address || '',
+      preferredDate: rawEntries.preferredDate || '',
+      preferredTime: rawEntries.preferredTime || '',
+      notes: rawEntries.notes || '',
+      website: rawEntries.website || '',
+      photoBase64
+    };
+
+    const result = validateEnquiry(payload);
+    if (result.valid && payload.preferredDate < getLocalDateIso(0)) {
+      result.valid = false;
+      result.errors.preferredDate = 'Choose today or a future date.';
+    }
 
     if (!result.valid) {
-      status.textContent = 'Please correct the highlighted fields.';
+      applyFieldErrors(result.errors);
+      status.textContent = 'Please correct the highlighted fields above.';
       status.className = 'mt-2 min-h-6 text-sm text-red-700';
       const firstInvalid = form.querySelector('[aria-invalid="true"]') as HTMLElement | null;
       firstInvalid?.focus();
@@ -85,22 +432,54 @@
     }
 
     submitButton.disabled = true;
-    submitButton.textContent = 'Submitting…';
+    submitButton.textContent = 'Submitting request…';
     status.textContent = '';
+    status.className = 'mt-2 min-h-6 text-sm text-slate-600';
 
     try {
-      const response = await submitEnquiry({ ...data, photoBase64 });
+      const response = await submitEnquiry(payload);
+      if (successRef) successRef.textContent = response.reference;
+      if (successSummary) {
+        const typeLabel = payload.requestType === 'quote' ? 'quote request' : 'inspection booking';
+        successSummary.textContent = `We received your ${typeLabel} for ${payload.service} in ${payload.city} (${payload.preferredDate}, ${payload.preferredTime}). Our team will contact ${payload.phone}${payload.email ? ` / ${payload.email}` : ''} shortly.`;
+      }
+      form.classList.add('hidden');
+      successBox.classList.remove('hidden');
       form.reset();
-      photoBase64 = '';
-      status.className = 'mt-2 min-h-6 text-sm text-green-700';
-      status.textContent = `Request received. Your reference is ${response.reference}.`;
-    } catch (error) {
-      const message = error instanceof Error ? error.message : 'The request could not be submitted.';
+      clearPhoto();
+      if (dateInput) dateInput.value = getLocalDateIso(1);
+      setIntent(payload.requestType);
+      updateEstimate();
+    } catch (error: any) {
+      const serverFieldErrors = error?.details?.errors;
+      if (serverFieldErrors && typeof serverFieldErrors === 'object') {
+        applyFieldErrors(serverFieldErrors);
+      }
       status.className = 'mt-2 min-h-6 text-sm text-red-700';
-      status.textContent = message;
+      status.textContent = formatFirebaseError(error, 'The request could not be submitted.');
     } finally {
       submitButton.disabled = false;
-      submitButton.textContent = 'Submit request';
+      const currentIntent = requestTypeInput?.value === 'inspection' ? 'inspection' : 'quote';
+      submitButton.textContent = currentIntent === 'quote' ? 'Request my quote' : 'Book free inspection';
     }
+  });
+
+  document.querySelector('#copy-reference')?.addEventListener('click', async () => {
+    const refText = successRef?.textContent?.trim();
+    if (!refText) return;
+    try {
+      await navigator.clipboard.writeText(refText);
+      const btn = document.querySelector('#copy-reference') as HTMLButtonElement;
+      btn.textContent = 'Copied!';
+      setTimeout(() => { btn.textContent = 'Copy'; }, 2000);
+    } catch {
+      // Clipboard blocked in non-HTTPS contexts
+    }
+  });
+
+  document.querySelector('#new-request-button')?.addEventListener('click', () => {
+    successBox.classList.add('hidden');
+    form.classList.remove('hidden');
+    status.textContent = '';
   });
 </script>

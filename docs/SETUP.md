@@ -74,7 +74,29 @@ Deploy the function after setting these values:
 firebase deploy --only functions
 ```
 
-## 6. Start locally
+## 6. Test end-to-end locally with Firebase Emulators
+
+Before deploying, you can test the entire website (public quote form, admin login, enquiry management, PDF quote generation, and Storage uploads) locally on your machine:
+
+1. In `.env`, temporarily set `PUBLIC_USE_FIREBASE_EMULATOR=true`.
+2. Terminal 1 — start Firebase Emulators:
+   ```powershell
+   firebase emulators:start
+   ```
+   (Emulator UI runs at `http://127.0.0.1:4000`.)
+3. Terminal 2 — start the Astro dev server:
+   ```powershell
+   npm run dev
+   ```
+   Open `http://localhost:4321/quote` to submit a test quote request.
+4. Create an admin account in the Auth Emulator (`http://127.0.0.1:4000/auth`) and grant the admin role:
+   ```powershell
+   npm run admin:set -- admin@indianpestcontrol.in --emulator
+   ```
+5. Sign in at `http://localhost:4321/admin/login`, manage enquiries, and build PDF quotes at `/admin/quotes`.
+6. Before deploying to production, set `PUBLIC_USE_FIREBASE_EMULATOR=false` in `.env`.
+
+## 7. Start locally (against live Firebase)
 
 ```bash
 npm run dev
@@ -82,7 +104,7 @@ npm run dev
 
 Open the local address printed by Astro, usually `http://localhost:4321`.
 
-## 7. Check the site
+## 8. Check the site
 
 ```bash
 npm run check

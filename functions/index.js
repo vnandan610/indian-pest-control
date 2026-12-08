@@ -1,20 +1,19 @@
 import { onCall, HttpsError } from "firebase-functions/v2/https";
-import { defineSecret, defineString } from "firebase-functions/params";
-import { initializeApp, applicationDefault } from "firebase-admin/app";
+import { defineSecret } from "firebase-functions/params";
+import { initializeApp } from "firebase-admin/app";
 import { getFirestore, FieldValue } from "firebase-admin/firestore";
 import { getStorage } from "firebase-admin/storage";
 import { logger } from "firebase-functions";
 import { createHash, randomUUID } from "node:crypto";
-import { PDFDocument, StandardFonts } from "pdf-lib";
+import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import { calculateQuote, money } from "./quote.js";
 
-initializeApp({ credential: applicationDefault() });
+initializeApp();
 
 const db = getFirestore();
 const resendApiKey = defineSecret("RESEND_API_KEY");
-const emailFrom = defineString("EMAIL_FROM", {
-  default: "Indian Pest Control <care@indianpestcontrol.in>",
-});
+const DEFAULT_EMAIL_FROM = "Indian Pest Control <care@indianpestcontrol.in>";
+const enforceAppCheck = process.env.FUNCTIONS_EMULATOR !== "true";
 
 const mobilePattern = /^[6-9]\d{9}$/;
 
@@ -26,8 +25,90 @@ function cleanText(value, maxLength) {
     .slice(0, maxLength);
 }
 
+function cleanMultilineText(value, maxLength) {
+  if (typeof value !== "string") return "";
+  return value
+    .trim()
+    .replace(/\r\n?/g, "\n")
+    .replace(/[\u0000-\u0009\u000B-\u001F\u007F]/g, "")
+    .slice(0, maxLength);
+}
+
+function normalizePhone(value) {
+  if (typeof value !== "string") return "";
+  const digits = value.replace(/[^\d]/g, "");
+  if (digits.length === 12 && digits.startsWith("91")) return digits.slice(2);
+  if (digits.length === 11 && digits.startsWith("0")) return digits.slice(1);
+  return digits.slice(0, 10);
+}
+
+function isValidIsoDate(value) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return (
+    date.getUTCFullYear() === year &&
+    date.getUTCMonth() === month - 1 &&
+    date.getUTCDate() === day
+  );
+}
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;",
+  })[char]);
+}
+
+function pdfSafeText(value) {
+  return String(value ?? "")
+    .replace(/\u20B9/g, "INR ")
+    .replace(/[\u2018\u2019]/g, "'")
+    .replace(/[\u201C\u201D]/g, '"')
+    .replace(/[\u2013\u2014]/g, "-")
+    .replace(/\u2026/g, "...")
+    .replace(/[^\x20-\x7E\xA0-\xFF]/g, " ");
+}
+
+function wrapText(text, maxChars) {
+  const paragraphs = pdfSafeText(text).split(/\n/);
+  const lines = [];
+  for (const paragraph of paragraphs) {
+    const trimmed = paragraph.trim();
+    if (!trimmed) {
+      lines.push("");
+      continue;
+    }
+    const words = trimmed.split(/\s+/);
+    let current = "";
+    for (const word of words) {
+      if (word.length > maxChars) {
+        if (current) {
+          lines.push(current);
+          current = "";
+        }
+        for (let i = 0; i < word.length; i += maxChars) {
+          lines.push(word.slice(i, i + maxChars));
+        }
+      } else if (!current) {
+        current = word;
+      } else if (current.length + 1 + word.length <= maxChars) {
+        current += " " + word;
+      } else {
+        lines.push(current);
+        current = word;
+      }
+    }
+    if (current) lines.push(current);
+  }
+  return lines;
+}
+
 export const updateEnquiry = onCall(
-  { region: "asia-south1", enforceAppCheck: true },
+  { region: "asia-south1", enforceAppCheck },
   async (request) => {
     if (!request.auth || request.auth.token.admin !== true) {
       throw new HttpsError(
@@ -90,7 +171,7 @@ export const updateEnquiry = onCall(
 );
 
 export const createQuote = onCall(
-  { region: "asia-south1", enforceAppCheck: true },
+  { region: "asia-south1", enforceAppCheck },
   async (request) => {
     if (!request.auth || request.auth.token.admin !== true) {
       throw new HttpsError(
@@ -104,12 +185,22 @@ export const createQuote = onCall(
     const customerName = cleanText(data.customerName, 100);
     const customerEmail = cleanText(data.customerEmail, 150).toLowerCase();
     const customerPhone = cleanText(data.customerPhone, 20);
-    const customerAddress = cleanText(data.customerAddress, 500);
+    const customerAddress = cleanMultilineText(data.customerAddress, 500);
     const validity = cleanText(data.validity, 20);
-    const terms = cleanText(data.terms, 3000);
-    const notes = cleanText(data.notes, 3000);
-    const taxPercent = money(data.taxPercent);
-    const discountPercent = money(data.discountPercent);
+    const terms = cleanMultilineText(data.terms, 3000);
+    const notes = cleanMultilineText(data.notes, 3000);
+    const taxPercent = Math.min(100, Math.max(0, money(data.taxPercent)));
+    const discountPercent = Math.min(
+      100,
+      Math.max(0, money(data.discountPercent)),
+    );
+
+    if (customerEmail && !/^\S+@\S+\.\S+$/.test(customerEmail)) {
+      throw new HttpsError(
+        "invalid-argument",
+        "Enter a valid customer email address.",
+      );
+    }
 
     if (
       !customerName ||
@@ -143,95 +234,139 @@ export const createQuote = onCall(
     const reference = `IPC-Q-${Date.now().toString().slice(-8)}-${randomUUID().slice(0, 4).toUpperCase()}`;
 
     const pdf = await PDFDocument.create();
-    const page = pdf.addPage([595.28, 841.89]);
     const font = await pdf.embedFont(StandardFonts.Helvetica);
     const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
+    const pageWidth = 595.28;
+    const pageHeight = 841.89;
+    let page = pdf.addPage([pageWidth, pageHeight]);
     let y = 790;
 
-    page.drawText("INDIAN PEST CONTROL", { x: 50, y, size: 18, font: bold });
-    y -= 26;
-    page.drawText(`Quote ${reference}`, { x: 50, y, size: 12, font: bold });
-    y -= 24;
-    page.drawText(`Customer: ${customerName}`, { x: 50, y, size: 10, font });
-    y -= 16;
-    if (customerAddress) {
-      page.drawText(`Address: ${customerAddress}`, {
-        x: 50,
-        y,
-        size: 10,
-        font,
-      });
-      y -= 16;
-    }
-    if (customerPhone) {
-      page.drawText(`Phone: ${customerPhone}`, { x: 50, y, size: 10, font });
-      y -= 16;
-    }
-    if (customerEmail) {
-      page.drawText(`Email: ${customerEmail}`, { x: 50, y, size: 10, font });
-      y -= 20;
-    }
+    const ensureSpace = (needed = 24) => {
+      if (y - needed < 60) {
+        page = pdf.addPage([pageWidth, pageHeight]);
+        y = 790;
+      }
+    };
 
-    totals.items.forEach((item, index) => {
-      if (y < 100) return;
-      page.drawText(`${index + 1}. ${item.description}`, {
-        x: 50,
+    const drawLine = (text, options = {}) => {
+      const {
+        x = 50,
+        size = 10,
+        useBold = false,
+        lineHeight = size + 5,
+        color,
+      } = options;
+      ensureSpace(lineHeight);
+      page.drawText(pdfSafeText(text), {
+        x,
         y,
-        size: 10,
-        font,
+        size,
+        font: useBold ? bold : font,
+        ...(color ? { color } : {}),
       });
-      page.drawText(
-        `${item.quantity} x INR ${item.price.toFixed(2)} = INR ${item.amount.toFixed(2)}`,
-        { x: 330, y, size: 9, font },
-      );
-      y -= 18;
-    });
+      y -= lineHeight;
+    };
 
-    y -= 12;
-    page.drawText(`Subtotal: INR ${totals.subtotal.toFixed(2)}`, {
-      x: 330,
-      y,
-      size: 10,
-      font,
+    drawLine("INDIAN PEST CONTROL", {
+      size: 18,
+      useBold: true,
+      lineHeight: 24,
+      color: rgb(0.055, 0.42, 0.27),
     });
-    y -= 16;
-    page.drawText(
-      `Discount: INR ${totals.discount.toFixed(2)} (${discountPercent.toFixed(2)}%)`,
-      { x: 330, y, size: 10, font },
-    );
-    y -= 16;
-    page.drawText(
-      `Tax: INR ${totals.tax.toFixed(2)} (${taxPercent.toFixed(2)}%)`,
-      { x: 330, y, size: 10, font },
-    );
-    y -= 16;
-    page.drawText(`Total: INR ${totals.total.toFixed(2)}`, {
-      x: 330,
-      y,
+    drawLine(`Quotation: ${reference}`, {
       size: 12,
-      font: bold,
+      useBold: true,
+      lineHeight: 22,
     });
-    y -= 30;
+    drawLine(`Customer: ${customerName}`, { size: 10, lineHeight: 16 });
 
-    if (validity) {
-      page.drawText(`Valid until: ${validity}`, { x: 50, y, size: 9, font });
-      y -= 16;
-    }
-    if (terms) {
-      page.drawText("Terms:", { x: 50, y, size: 10, font: bold });
-      y -= 14;
-      for (const line of terms.match(/.{1,95}(?:\s|$)/g) || []) {
-        page.drawText(line.trim(), { x: 50, y, size: 8, font });
-        y -= 12;
+    if (customerAddress) {
+      const addressLines = wrapText(`Address: ${customerAddress}`, 82);
+      for (const line of addressLines) {
+        drawLine(line, { size: 10, lineHeight: 15 });
       }
     }
+    if (customerPhone) {
+      drawLine(`Phone: ${customerPhone}`, { size: 10, lineHeight: 15 });
+    }
+    if (customerEmail) {
+      drawLine(`Email: ${customerEmail}`, { size: 10, lineHeight: 18 });
+    } else {
+      y -= 6;
+    }
+
+    ensureSpace(24);
+    page.drawLine({
+      start: { x: 50, y: y + 4 },
+      end: { x: 545, y: y + 4 },
+      thickness: 0.75,
+      color: rgb(0.82, 0.86, 0.84),
+    });
+    y -= 10;
+
+    totals.items.forEach((item, index) => {
+      const descLines = wrapText(`${index + 1}. ${item.description}`, 46);
+      ensureSpace(Math.max(18, descLines.length * 14 + 6));
+      const startY = y;
+      for (const line of descLines) {
+        page.drawText(line, { x: 50, y, size: 10, font });
+        y -= 14;
+      }
+      page.drawText(
+        pdfSafeText(
+          `${item.quantity} x INR ${item.price.toFixed(2)} = INR ${item.amount.toFixed(2)}`,
+        ),
+        { x: 330, y: startY, size: 9, font },
+      );
+      y -= 6;
+    });
+
+    y -= 10;
+    ensureSpace(80);
+    page.drawLine({
+      start: { x: 330, y: y + 10 },
+      end: { x: 545, y: y + 10 },
+      thickness: 0.75,
+      color: rgb(0.82, 0.86, 0.84),
+    });
+    drawLine(`Subtotal: INR ${totals.subtotal.toFixed(2)}`, {
+      x: 330,
+      size: 10,
+      lineHeight: 16,
+    });
+    drawLine(
+      `Discount (${discountPercent.toFixed(2)}%): -INR ${totals.discount.toFixed(2)}`,
+      { x: 330, size: 10, lineHeight: 16 },
+    );
+    drawLine(
+      `Tax (${taxPercent.toFixed(2)}%): INR ${totals.tax.toFixed(2)}`,
+      { x: 330, size: 10, lineHeight: 18 },
+    );
+    drawLine(`Total: INR ${totals.total.toFixed(2)}`, {
+      x: 330,
+      size: 12,
+      useBold: true,
+      lineHeight: 26,
+    });
+
+    if (validity) {
+      drawLine(`Valid until: ${validity}`, { size: 9, lineHeight: 18 });
+    }
+    if (terms) {
+      drawLine("Terms & Conditions:", {
+        size: 10,
+        useBold: true,
+        lineHeight: 14,
+      });
+      for (const line of wrapText(terms, 92)) {
+        drawLine(line || " ", { size: 8.5, lineHeight: 12 });
+      }
+      y -= 6;
+    }
     if (notes) {
-      y -= 8;
-      page.drawText("Notes:", { x: 50, y, size: 10, font: bold });
-      y -= 14;
-      for (const line of notes.match(/.{1,95}(?:\s|$)/g) || []) {
-        page.drawText(line.trim(), { x: 50, y, size: 8, font });
-        y -= 12;
+      drawLine("Notes:", { size: 10, useBold: true, lineHeight: 14 });
+      for (const line of wrapText(notes, 92)) {
+        drawLine(line || " ", { size: 8.5, lineHeight: 12 });
       }
     }
 
@@ -291,7 +426,7 @@ export const createQuote = onCall(
 export const sendQuote = onCall(
   {
     region: "asia-south1",
-    enforceAppCheck: true,
+    enforceAppCheck,
     secrets: [resendApiKey],
   },
   async (request) => {
@@ -333,10 +468,10 @@ export const sendQuote = onCall(
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        from: emailFrom.value(),
+        from: process.env.EMAIL_FROM || DEFAULT_EMAIL_FROM,
         to: [quote.customerEmail],
         subject: `Pest control quote ${quote.reference}`,
-        html: `<p>Dear ${quote.customerName},</p><p>Please find your pest control quote attached.</p><p><strong>Quote:</strong> ${quote.reference}<br><strong>Total:</strong> INR ${Number(quote.total).toFixed(2)}</p><p>Indian Pest Control</p>`,
+        html: `<p>Dear ${escapeHtml(quote.customerName)},</p><p>Please find your pest control quote attached.</p><p><strong>Quote:</strong> ${escapeHtml(quote.reference)}<br><strong>Total:</strong> INR ${Number(quote.total).toFixed(2)}</p><p>Indian Pest Control</p>`,
         attachments: [
           {
             filename: `${quote.reference}.pdf`,
@@ -375,13 +510,22 @@ export const sendQuote = onCall(
 );
 
 export const submitEnquiry = onCall(
-  { region: "asia-south1", enforceAppCheck: true, consumeAppCheckToken: true },
+  {
+    region: "asia-south1",
+    enforceAppCheck,
+    consumeAppCheckToken: enforceAppCheck,
+  },
   async (request) => {
     const data = request.data ?? {};
     const errors = {};
 
+    const rawRequestType = cleanText(data.requestType, 20).toLowerCase();
+    const requestType =
+      rawRequestType === "quote" ? "quote" : "inspection";
     const name = cleanText(data.name, 100);
-    const phone = cleanText(data.phone, 10);
+    const phone = normalizePhone(
+      typeof data.phone === "string" ? data.phone : "",
+    );
     const email = cleanText(data.email, 150).toLowerCase();
     const city = cleanText(data.city, 50);
     const propertyType = cleanText(data.propertyType, 50);
@@ -389,8 +533,31 @@ export const submitEnquiry = onCall(
     const address = cleanText(data.address, 500);
     const preferredDate = cleanText(data.preferredDate, 10);
     const preferredTime = cleanText(data.preferredTime, 50);
-    const notes = cleanText(data.notes, 2000);
-    const photoBase64 = cleanText(data.photoBase64, 3000000);
+    const notes = cleanMultilineText(data.notes, 2000);
+    const rawArea =
+      data.areaSqFt !== undefined && data.areaSqFt !== null
+        ? String(data.areaSqFt).trim()
+        : "";
+    let areaSqFt = null;
+    if (rawArea) {
+      const parsedArea = Number(rawArea);
+      if (
+        !Number.isFinite(parsedArea) ||
+        parsedArea <= 0 ||
+        parsedArea > 1_000_000
+      ) {
+        errors.areaSqFt = "Enter a valid area in sq ft (1 to 1,000,000).";
+      } else {
+        areaSqFt = Math.round(parsedArea);
+      }
+    }
+
+    const rawPhoto =
+      typeof data.photoBase64 === "string" ? data.photoBase64.trim() : "";
+    if (rawPhoto.length > 4_200_000) {
+      errors.photo = "The photo must be under 3 MB.";
+    }
+    const photoBase64 = rawPhoto;
 
     if (name.length < 2) errors.name = "Enter a valid name.";
     if (!mobilePattern.test(phone))
@@ -401,7 +568,7 @@ export const submitEnquiry = onCall(
     if (!propertyType) errors.propertyType = "Select a property type.";
     if (!service) errors.service = "Select a service.";
     if (address.length < 8) errors.address = "Enter the service address.";
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(preferredDate))
+    if (!isValidIsoDate(preferredDate))
       errors.preferredDate = "Select a preferred date.";
     if (!preferredTime) errors.preferredTime = "Select a preferred time.";
     if (cleanText(data.website, 100)) errors.website = "Submission rejected.";
@@ -469,7 +636,8 @@ export const submitEnquiry = onCall(
           "The photo format is invalid.",
         );
 
-      const mimeType = `image/${matches[1] === "jpg" ? "jpeg" : matches[1]}`;
+      const extRaw = matches[1].toLowerCase();
+      const mimeType = `image/${extRaw === "jpg" ? "jpeg" : extRaw}`;
       const allowed = new Set(["image/jpeg", "image/png", "image/webp"]);
       if (!allowed.has(mimeType))
         throw new HttpsError(
@@ -478,13 +646,13 @@ export const submitEnquiry = onCall(
         );
 
       const buffer = Buffer.from(matches[2], "base64");
-      if (buffer.length > 3000000)
+      if (buffer.length > 3_000_000)
         throw new HttpsError(
           "invalid-argument",
           "The photo must be under 3 MB.",
         );
 
-      photoPath = `enquiry-photos/${enquiryId}/attachment.${matches[1] === "jpg" ? "jpg" : matches[1]}`;
+      photoPath = `enquiry-photos/${enquiryId}/attachment.${extRaw === "jpeg" ? "jpg" : extRaw}`;
       await getStorage()
         .bucket()
         .file(photoPath)
@@ -499,11 +667,13 @@ export const submitEnquiry = onCall(
 
     await db.collection("enquiries").doc(enquiryId).create({
       reference,
+      requestType,
       name,
       phone,
       email,
       city,
       propertyType,
+      areaSqFt,
       service,
       address,
       preferredDate,
@@ -522,11 +692,18 @@ export const submitEnquiry = onCall(
       action: "enquiry_created",
       enquiryId,
       reference,
+      requestType,
       ipHash,
       createdAt: FieldValue.serverTimestamp(),
     });
 
-    logger.info("Enquiry received", { enquiryId, reference, city, service });
+    logger.info("Enquiry received", {
+      enquiryId,
+      reference,
+      requestType,
+      city,
+      service,
+    });
 
     return { enquiryId, reference };
   },

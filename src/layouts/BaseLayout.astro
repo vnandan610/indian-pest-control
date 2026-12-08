@@ -8,10 +8,13 @@ interface Props {
   robots?: string;
 }
 
+const siteOrigin = (import.meta.env.PUBLIC_SITE_URL || 'https://www.example.com').replace(/\/+$/, '');
+const defaultCanonical = new URL(Astro.url.pathname || '/', siteOrigin).toString();
+
 const {
   title,
   description,
-  canonical = 'https://www.example.com/',
+  canonical = defaultCanonical,
   robots
 } = Astro.props;
 
@@ -38,6 +41,7 @@ const structuredData = {
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#0e6b45" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     {robots && <meta name="robots" content={robots} />}
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />

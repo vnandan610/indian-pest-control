@@ -27,3 +27,14 @@ test("rejects invalid numeric input as zero", () => {
     0,
   );
 });
+
+test("clamps tax and discount percentages to 0..100", () => {
+  const quote = calculateQuote(
+    [{ description: "Termite barrier", quantity: 1, price: 2000 }],
+    150,
+    150,
+  );
+  assert.equal(quote.discount, 2000);
+  assert.equal(quote.taxable, 0);
+  assert.equal(quote.total, 0);
+});
