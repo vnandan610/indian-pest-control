@@ -191,6 +191,7 @@ const serviceOptions = services.map((s) => ({ slug: s.slug, name: s.name }));
   import { submitEnquiry, formatFirebaseError } from '../lib/firebase.ts';
   import { validateEnquiry, normalizeIndianPhone } from '../lib/enquiryValidation.js';
   import { estimateQuoteRange } from '../lib/quoteEstimate.js';
+  import { fetchCmsCollection } from '../lib/publicContent.ts';
 
   const container = document.querySelector('[data-default-intent]') as HTMLElement | null;
   const form = document.querySelector('#enquiry-form') as HTMLFormElement;
@@ -247,14 +248,34 @@ const serviceOptions = services.map((s) => ({ slug: s.slug, name: s.name }));
   const initialIntent = params.get('intent') || params.get('type') || container?.dataset.defaultIntent || 'quote';
   setIntent(initialIntent === 'inspection' ? 'inspection' : 'quote');
 
-  const serviceParam = params.get('service');
-  if (serviceParam && serviceSelect) {
-    const target = serviceParam.trim().toLowerCase();
+  function applyServiceParam(targetParam: string | null) {
+    if (!targetParam || !serviceSelect) return;
+    const target = targetParam.trim().toLowerCase();
     const matched = Array.from(serviceSelect.options).find(
       (opt) => opt.value.toLowerCase() === target || (opt.dataset.slug || '').toLowerCase() === target
     );
     if (matched) serviceSelect.value = matched.value;
   }
+
+  const serviceParam = params.get('service');
+  applyServiceParam(serviceParam);
+
+  void fetchCmsCollection<{ name?: string; slug?: string; published?: boolean }>('services').then((cmsServices) => {
+    if (!cmsServices.length || !serviceSelect) return;
+    const previousSelection = serviceSelect.value || serviceParam;
+    serviceSelect.innerHTML = '<option value="">Select service</option>';
+    cmsServices
+      .filter((s) => s.name)
+      .forEach((s) => {
+        const opt = document.createElement('option');
+        opt.value = s.name!;
+        opt.textContent = s.name!;
+        if (s.slug) opt.dataset.slug = s.slug;
+        serviceSelect.append(opt);
+      });
+    applyServiceParam(previousSelection);
+    updateEstimate();
+  });
 
   const cityParam = params.get('city');
   if (cityParam && citySelect) {

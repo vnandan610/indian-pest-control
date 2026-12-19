@@ -1,57 +1,95 @@
 ---
 import BaseLayout from '@layouts/BaseLayout.astro';
 ---
-<BaseLayout title="Admin Dashboard | Indian Pest Control" description="Secure enquiry administration dashboard." robots="noindex,nofollow">
+<BaseLayout title="Admin Dashboard | Indian Pest Control" description="Website content and enquiry administration dashboard." robots="noindex,nofollow">
   <main id="main-content" class="min-h-screen bg-slate-100">
     <div id="access-loading" class="grid min-h-screen place-items-center text-slate-600">Checking administrator access…</div>
 
-    <div id="admin-shell" class="hidden min-h-screen lg:grid lg:grid-cols-[230px_1fr]">
-      <aside class="border-b border-slate-800 bg-[#0a2433] px-3 py-4 text-slate-300 lg:border-b-0 lg:border-r lg:py-5">
-        <div class="flex items-center justify-between px-3 pb-3 lg:block lg:pb-5">
-          <a href="/" class="font-serif text-lg font-bold text-white">🛡️ IPC Admin</a>
+    <div id="admin-shell" class="hidden min-h-screen lg:grid lg:grid-cols-[260px_1fr]">
+      <aside class="border-b border-slate-800 bg-[#0a2433] px-3.5 py-4 text-slate-300 lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:border-b-0 lg:border-r lg:py-6">
+        <div class="flex items-center justify-between px-2 pb-3 lg:block lg:pb-5">
+          <a href="/" class="flex items-center gap-2.5 font-serif text-lg font-bold text-white">
+            <span class="grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-green-700 to-blue-700 text-sm">🛡️</span>
+            <span>IPC Admin</span>
+          </a>
           <button id="logout-button-mobile" class="rounded-lg px-2.5 py-1.5 text-xs text-slate-300 hover:bg-white/10 lg:hidden" type="button">Sign out</button>
         </div>
-        <nav class="flex gap-1 overflow-x-auto pb-1 lg:block lg:space-y-1 lg:overflow-visible lg:pb-0" aria-label="Admin navigation">
-          <button class="admin-tab shrink-0 rounded-lg bg-white/10 px-3 py-2 text-left text-sm font-semibold text-white lg:w-full lg:py-2.5" data-tab="overview" type="button">Overview</button>
-          <a class="block shrink-0 rounded-lg px-3 py-2 text-sm hover:bg-white/10 lg:w-full lg:py-2.5" href="/admin/quotes">Quote builder</a>
-          <button class="admin-tab shrink-0 rounded-lg px-3 py-2 text-left text-sm hover:bg-white/10 lg:w-full lg:py-2.5" data-tab="enquiries" type="button">Enquiries</button>
-          <button class="admin-tab shrink-0 rounded-lg px-3 py-2 text-left text-sm hover:bg-white/10 lg:w-full lg:py-2.5" data-tab="services" type="button">Services</button>
-          <button class="admin-tab shrink-0 rounded-lg px-3 py-2 text-left text-sm hover:bg-white/10 lg:w-full lg:py-2.5" data-tab="blog" type="button">Blog posts</button>
-          <button class="admin-tab shrink-0 rounded-lg px-3 py-2 text-left text-sm hover:bg-white/10 lg:w-full lg:py-2.5" data-tab="gallery" type="button">Gallery</button>
-          <button class="admin-tab shrink-0 rounded-lg px-3 py-2 text-left text-sm hover:bg-white/10 lg:w-full lg:py-2.5" data-tab="testimonials" type="button">Testimonials</button>
-          <button class="admin-tab shrink-0 rounded-lg px-3 py-2 text-left text-sm hover:bg-white/10 lg:w-full lg:py-2.5" data-tab="faqs" type="button">FAQs</button>
-          <button class="admin-tab shrink-0 rounded-lg px-3 py-2 text-left text-sm hover:bg-white/10 lg:w-full lg:py-2.5" data-tab="contact" type="button">Contact details</button>
+
+        <nav class="flex gap-1.5 overflow-x-auto pb-1 lg:flex-1 lg:flex-col lg:space-y-1 lg:overflow-y-auto lg:pb-0" aria-label="Admin navigation">
+          <p class="hidden px-3 pt-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400 lg:block">Operations</p>
+          <button class="admin-tab shrink-0 rounded-lg bg-white/10 px-3 py-2 text-left text-sm font-semibold text-white lg:w-full" data-tab="overview" type="button">📊 Overview</button>
+          <button class="admin-tab shrink-0 rounded-lg px-3 py-2 text-left text-sm hover:bg-white/10 lg:w-full" data-tab="enquiries" type="button">📋 Enquiries & Leads</button>
+          <a class="block shrink-0 rounded-lg px-3 py-2 text-sm hover:bg-white/10 lg:w-full" href="/admin/quotes">🧾 Quote Builder</a>
+
+          <p class="hidden px-3 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400 lg:block">Website Content</p>
+          <button class="admin-tab shrink-0 rounded-lg px-3 py-2 text-left text-sm hover:bg-white/10 lg:w-full" data-tab="site" type="button">🏠 Home & Brand</button>
+          <button class="admin-tab shrink-0 rounded-lg px-3 py-2 text-left text-sm hover:bg-white/10 lg:w-full" data-tab="services" type="button">🛡️ Services</button>
+          <button class="admin-tab shrink-0 rounded-lg px-3 py-2 text-left text-sm hover:bg-white/10 lg:w-full" data-tab="testimonials" type="button">⭐ Testimonials</button>
+          <button class="admin-tab shrink-0 rounded-lg px-3 py-2 text-left text-sm hover:bg-white/10 lg:w-full" data-tab="gallery" type="button">🖼️ Gallery</button>
+          <button class="admin-tab shrink-0 rounded-lg px-3 py-2 text-left text-sm hover:bg-white/10 lg:w-full" data-tab="blog" type="button">✍️ Blog Posts</button>
+          <button class="admin-tab shrink-0 rounded-lg px-3 py-2 text-left text-sm hover:bg-white/10 lg:w-full" data-tab="faqs" type="button">❓ FAQs</button>
+          <button class="admin-tab shrink-0 rounded-lg px-3 py-2 text-left text-sm hover:bg-white/10 lg:w-full" data-tab="industries" type="button">🏢 Industries</button>
+          <button class="admin-tab shrink-0 rounded-lg px-3 py-2 text-left text-sm hover:bg-white/10 lg:w-full" data-tab="process" type="button">🔄 Process Steps</button>
+          <button class="admin-tab shrink-0 rounded-lg px-3 py-2 text-left text-sm hover:bg-white/10 lg:w-full" data-tab="contact" type="button">📞 Contact Details</button>
         </nav>
-        <button id="logout-button" class="mt-6 hidden w-full rounded-lg px-3 py-2.5 text-left text-sm text-slate-300 hover:bg-white/10 lg:block" type="button">Sign out</button>
+
+        <div class="hidden border-t border-white/10 pt-3 lg:block">
+          <a href="/" target="_blank" rel="noopener" class="mb-1 block rounded-lg px-3 py-2 text-sm text-slate-300 hover:bg-white/10">🌐 View live website ↗</a>
+          <button id="logout-button" class="w-full rounded-lg px-3 py-2 text-left text-sm text-slate-300 hover:bg-white/10" type="button">Sign out</button>
+        </div>
       </aside>
 
       <div class="min-w-0 p-5 md:p-8">
         <header class="mb-6 flex flex-wrap items-end justify-between gap-3">
-          <div><p class="text-sm text-slate-500">Indian Pest Control</p><h1 id="page-title" class="text-3xl font-bold">Overview</h1></div>
-          <p id="admin-user" class="text-sm text-slate-600"></p>
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Indian Pest Control · Control Center</p>
+            <h1 id="page-title" class="mt-1 text-3xl font-bold text-ink">Overview</h1>
+          </div>
+          <div class="flex items-center gap-3">
+            <a id="live-preview-link" href="/" target="_blank" rel="noopener" class="rounded-full border border-slate-300 bg-white px-4 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-green-700 hover:text-green-700">Open live page ↗</a>
+            <span id="admin-user" class="rounded-full bg-white px-3.5 py-1.5 text-xs font-medium text-slate-600 shadow-sm"></span>
+          </div>
         </header>
 
-        <section id="overview-panel" class="admin-panel">
+        <!-- OVERVIEW PANEL -->
+        <section id="overview-panel" class="admin-panel space-y-6">
           <div id="metric-grid" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-6"></div>
-          <div class="mt-5 rounded-[14px] border border-slate-200 bg-white p-5">
-            <div class="flex items-center justify-between gap-3">
-              <h2 class="text-lg font-bold">Recent enquiries & quote requests</h2>
-              <button id="jump-enquiries" class="text-sm font-semibold text-blue-700 hover:underline" type="button">View all →</button>
+
+          <div class="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
+            <div class="rounded-[16px] border border-slate-200 bg-white p-5 shadow-sm">
+              <div class="flex items-center justify-between gap-3">
+                <h2 class="text-lg font-bold">Recent enquiries & quote requests</h2>
+                <button id="jump-enquiries" class="text-sm font-semibold text-blue-700 hover:underline" type="button">Manage all →</button>
+              </div>
+              <div id="recent-enquiries" class="mt-4 text-sm text-slate-600">Loading…</div>
             </div>
-            <div id="recent-enquiries" class="mt-4 text-sm text-slate-600">Loading…</div>
+
+            <div class="rounded-[16px] border border-slate-200 bg-white p-5 shadow-sm">
+              <h2 class="text-lg font-bold">Quick website actions</h2>
+              <p class="mt-1 text-xs text-slate-500">Jump straight to editing any part of your website.</p>
+              <div class="mt-4 grid gap-2.5 sm:grid-cols-2">
+                <button type="button" class="quick-tab rounded-xl border border-slate-200 p-3 text-left transition hover:border-green-700 hover:bg-mint/40" data-tab="site"><strong class="block text-sm">🏠 Home & Brand</strong><span class="text-xs text-slate-500">Headlines, stats, about</span></button>
+                <button type="button" class="quick-tab rounded-xl border border-slate-200 p-3 text-left transition hover:border-green-700 hover:bg-mint/40" data-tab="testimonials"><strong class="block text-sm">⭐ Testimonials</strong><span class="text-xs text-slate-500">Customer reviews</span></button>
+                <button type="button" class="quick-tab rounded-xl border border-slate-200 p-3 text-left transition hover:border-green-700 hover:bg-mint/40" data-tab="services"><strong class="block text-sm">🛡️ Services</strong><span class="text-xs text-slate-500">Cards & quote options</span></button>
+                <button type="button" class="quick-tab rounded-xl border border-slate-200 p-3 text-left transition hover:border-green-700 hover:bg-mint/40" data-tab="gallery"><strong class="block text-sm">🖼️ Gallery</strong><span class="text-xs text-slate-500">Upload work photos</span></button>
+                <button type="button" class="quick-tab rounded-xl border border-slate-200 p-3 text-left transition hover:border-green-700 hover:bg-mint/40" data-tab="contact"><strong class="block text-sm">📞 Contact Info</strong><span class="text-xs text-slate-500">Phone, WhatsApp, email</span></button>
+                <a href="/admin/quotes" class="rounded-xl border border-slate-200 p-3 text-left transition hover:border-blue-700 hover:bg-sky/50"><strong class="block text-sm">🧾 Quote Builder</strong><span class="text-xs text-slate-500">Generate PDF quotes</span></a>
+              </div>
+            </div>
           </div>
         </section>
 
+        <!-- ENQUIRIES PANEL -->
         <section id="enquiries-panel" class="admin-panel hidden">
-          <div class="mb-4 flex flex-wrap items-center gap-3 rounded-[14px] border border-slate-200 bg-white p-4">
+          <div class="mb-4 flex flex-wrap items-center gap-3 rounded-[16px] border border-slate-200 bg-white p-4 shadow-sm">
             <label class="sr-only" for="enquiry-search">Search enquiries</label>
-            <input id="enquiry-search" class="min-w-52 flex-1 rounded-lg border border-slate-300 px-3 py-2" type="search" placeholder="Search reference, name, phone, city or service" />
+            <input id="enquiry-search" class="min-w-52 flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm" type="search" placeholder="Search reference, name, phone, city or service" />
             <label class="sr-only" for="status-filter">Filter status</label>
-            <select id="status-filter" class="rounded-lg border border-slate-300 px-3 py-2"><option value="All">All statuses</option><option>New</option><option>Contacted</option><option>Scheduled</option><option>Completed</option><option>Cancelled</option></select>
+            <select id="status-filter" class="rounded-lg border border-slate-300 px-3 py-2 text-sm"><option value="All">All statuses</option><option>New</option><option>Contacted</option><option>Scheduled</option><option>Completed</option><option>Cancelled</option></select>
             <button id="refresh-enquiries" class="rounded-full border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50" type="button">Refresh</button>
             <button id="export-button" class="rounded-full border border-blue-700 px-4 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-700 hover:text-white" type="button">Export CSV</button>
           </div>
-          <div class="overflow-x-auto rounded-[14px] border border-slate-200 bg-white">
+          <div class="overflow-x-auto rounded-[16px] border border-slate-200 bg-white shadow-sm">
             <table class="w-full border-collapse text-left text-sm">
               <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
                 <tr>
@@ -69,29 +107,122 @@ import BaseLayout from '@layouts/BaseLayout.astro';
           <p id="admin-status" class="mt-3 min-h-6 text-sm" role="status" aria-live="polite"></p>
         </section>
 
-        <section id="contact-panel" class="admin-panel hidden">
-          <div class="max-w-2xl rounded-[14px] border border-slate-200 bg-white p-5">
-            <h2 class="text-lg font-bold">Public contact details</h2>
-            <p class="mt-2 text-sm text-slate-600">Stored in Firestore at <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs">content/contact</code>.</p>
-            <div id="contact-fields" class="mt-5 grid gap-4"></div>
-            <button id="save-contact" class="mt-5 rounded-full bg-green-700 px-5 py-2.5 font-semibold text-white hover:bg-green-900" type="button">Save contact details</button>
-            <p id="contact-status" class="mt-3 min-h-6 text-sm" role="status"></p>
+        <!-- HOME & BRAND SETTINGS PANEL -->
+        <section id="site-panel" class="admin-panel hidden">
+          <div class="rounded-[16px] border border-slate-200 bg-white p-6 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
+              <div>
+                <h2 class="text-xl font-bold">Home Page, Brand & Global Copy</h2>
+                <p class="mt-1 text-sm text-slate-600">Changes saved here update your Home page, About section, Header brand, and Footer immediately.</p>
+              </div>
+              <button id="reset-site-defaults" type="button" class="rounded-full border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">Restore defaults</button>
+            </div>
+
+            <form id="site-form" class="mt-6 space-y-6">
+              <div class="grid gap-4 md:grid-cols-2">
+                <div class="md:col-span-2"><h3 class="text-sm font-bold uppercase tracking-wide text-green-900">Brand & Hero Banner</h3></div>
+                <label class="block text-sm font-semibold">Company / Brand Name<input data-site-field="brandName" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal" /></label>
+                <label class="block text-sm font-semibold">Top Badge Text<input data-site-field="heroBadge" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal" /></label>
+                <label class="block text-sm font-semibold md:col-span-2">Hero Headline<input data-site-field="heroTitle" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal" /></label>
+                <label class="block text-sm font-semibold md:col-span-2">Hero Subtitle<textarea data-site-field="heroSubtitle" rows="2" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal"></textarea></label>
+                <label class="block text-sm font-semibold">Primary Hero Button Text<input data-site-field="heroPrimaryCta" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal" /></label>
+                <label class="block text-sm font-semibold">Secondary Hero Button Text<input data-site-field="heroSecondaryCta" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal" /></label>
+              </div>
+
+              <div class="grid gap-4 border-t border-slate-200 pt-5 md:grid-cols-3">
+                <div class="md:col-span-3"><h3 class="text-sm font-bold uppercase tracking-wide text-green-900">Trust Highlights</h3></div>
+                <label class="block text-sm font-semibold">Years Stat (e.g. 24+)<input data-site-field="yearsStat" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal" /></label>
+                <label class="block text-sm font-semibold">Established Year<input data-site-field="establishedYear" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal" /></label>
+                <label class="block text-sm font-semibold">Coverage Area<input data-site-field="coverageStat" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal" /></label>
+              </div>
+
+              <div class="grid gap-4 border-t border-slate-200 pt-5">
+                <h3 class="text-sm font-bold uppercase tracking-wide text-green-900">About Section</h3>
+                <label class="block text-sm font-semibold">About Heading<input data-site-field="aboutHeading" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal" /></label>
+                <label class="block text-sm font-semibold">About Description<textarea data-site-field="aboutBody" rows="3" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal"></textarea></label>
+                <label class="block text-sm font-semibold">About Checklist Points <span class="font-normal text-slate-500">(one bullet per line)</span><textarea id="site-about-points" rows="3" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal"></textarea></label>
+              </div>
+
+              <div class="grid gap-4 border-t border-slate-200 pt-5 md:grid-cols-2">
+                <div class="md:col-span-2"><h3 class="text-sm font-bold uppercase tracking-wide text-green-900">Bottom Call-To-Action & Footer</h3></div>
+                <label class="block text-sm font-semibold">CTA Heading<input data-site-field="ctaHeading" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal" /></label>
+                <label class="block text-sm font-semibold">CTA Subtitle<input data-site-field="ctaSubtitle" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal" /></label>
+                <label class="block text-sm font-semibold">Footer Tagline<input data-site-field="footerTagline" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal" /></label>
+                <label class="block text-sm font-semibold">Service Areas Strip<input data-site-field="serviceAreas" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal" /></label>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-4 border-t border-slate-200 pt-5">
+                <button id="save-site" class="rounded-full bg-green-700 px-6 py-2.5 font-semibold text-white transition hover:bg-green-900 disabled:opacity-60" type="submit">Save & Publish Changes</button>
+                <p id="site-status" class="text-sm" role="status"></p>
+              </div>
+            </form>
           </div>
         </section>
 
-        <section id="cms-panel" class="admin-panel hidden">
-          <div class="rounded-[14px] border border-slate-200 bg-white p-5">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div><h2 id="cms-title" class="text-lg font-bold">Content</h2><p class="text-sm text-slate-600">Create, edit or remove published content records in Firestore.</p></div>
-              <button id="cms-add" class="rounded-full bg-green-700 px-5 py-2.5 font-semibold text-white hover:bg-green-900" type="button">+ Add record</button>
+        <!-- CONTACT DETAILS PANEL -->
+        <section id="contact-panel" class="admin-panel hidden">
+          <div class="max-w-2xl rounded-[16px] border border-slate-200 bg-white p-6 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
+              <div>
+                <h2 class="text-xl font-bold">Public Contact Details</h2>
+                <p class="mt-1 text-sm text-slate-600">Updates the Call button, WhatsApp link, Email, Address, and Hours across every page.</p>
+              </div>
+              <button id="reset-contact-defaults" type="button" class="rounded-full border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">Fill defaults</button>
             </div>
-            <div id="cms-list" class="mt-5 grid gap-3"></div>
-            <p id="cms-status" class="mt-3 min-h-6 text-sm" role="status"></p>
+            <form id="contact-form" class="mt-5 grid gap-4">
+              <label class="block text-sm font-semibold">Phone Number <span class="font-normal text-slate-500">(with country code, e.g. +919810012345)</span><input data-contact-field="phone" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal" /></label>
+              <label class="block text-sm font-semibold">WhatsApp Number <span class="font-normal text-slate-500">(digits only, e.g. 919810012345)</span><input data-contact-field="whatsapp" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal" /></label>
+              <label class="block text-sm font-semibold">Email Address<input data-contact-field="email" type="email" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal" /></label>
+              <label class="block text-sm font-semibold">Office Address<input data-contact-field="address" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal" /></label>
+              <label class="block text-sm font-semibold">Business Hours<input data-contact-field="hours" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal" /></label>
+              <div class="flex flex-wrap items-center gap-4 pt-2">
+                <button id="save-contact" class="rounded-full bg-green-700 px-6 py-2.5 font-semibold text-white transition hover:bg-green-900 disabled:opacity-60" type="submit">Save Contact Details</button>
+                <p id="contact-status" class="text-sm" role="status"></p>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- VISUAL CMS PANEL (Services, Testimonials, Gallery, Blog, FAQs, Industries, Process) -->
+        <section id="cms-panel" class="admin-panel hidden">
+          <div class="rounded-[16px] border border-slate-200 bg-white p-6 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
+              <div>
+                <h2 id="cms-title" class="text-xl font-bold">Content</h2>
+                <p id="cms-subtitle" class="mt-1 text-sm text-slate-600">Create, edit, publish, or remove items.</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button id="cms-seed" class="rounded-full border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50" type="button">Import website defaults</button>
+                <button id="cms-add" class="rounded-full bg-green-700 px-5 py-2 text-sm font-semibold text-white transition hover:bg-green-900" type="button">+ Add new</button>
+              </div>
+            </div>
+
+            <div id="cms-list" class="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-3"></div>
+            <p id="cms-status" class="mt-4 min-h-6 text-sm" role="status"></p>
           </div>
         </section>
       </div>
     </div>
 
+    <!-- VISUAL CMS EDITOR MODAL -->
+    <div id="cms-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 p-4" role="dialog" aria-modal="true" aria-labelledby="cms-modal-title">
+      <div class="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl">
+        <div class="flex items-center justify-between gap-3 border-b border-slate-200 pb-3">
+          <h2 id="cms-modal-title" class="text-xl font-bold">Edit item</h2>
+          <button id="close-cms-modal" class="rounded-lg px-3 py-1 text-xl text-slate-500 hover:bg-slate-100" type="button" aria-label="Close">×</button>
+        </div>
+        <form id="cms-modal-form" class="mt-5 space-y-4">
+          <div id="cms-modal-fields" class="space-y-4"></div>
+          <p id="cms-modal-error" class="min-h-5 text-sm text-red-700" role="alert"></p>
+          <div class="flex justify-end gap-3 border-t border-slate-200 pt-4">
+            <button id="cancel-cms-modal" type="button" class="rounded-full border border-slate-300 px-5 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
+            <button id="save-cms-modal" type="submit" class="rounded-full bg-green-700 px-6 py-2 text-sm font-semibold text-white hover:bg-green-900 disabled:opacity-60">Save changes</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ENQUIRY PHOTO VIEWER MODAL -->
     <div id="photo-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/75 p-4" role="dialog" aria-modal="true" aria-labelledby="photo-modal-title">
       <div class="max-h-[90vh] w-full max-w-2xl overflow-auto rounded-2xl bg-white p-5 shadow-2xl">
         <div class="flex items-center justify-between gap-3 border-b border-slate-200 pb-3">
@@ -101,14 +232,30 @@ import BaseLayout from '@layouts/BaseLayout.astro';
         <div id="photo-modal-body" class="mt-4 text-center text-sm text-slate-600">Loading image…</div>
       </div>
     </div>
+
+    <!-- TOAST -->
+    <div id="admin-toast" class="pointer-events-none fixed bottom-6 right-6 z-[60] hidden rounded-xl bg-ink px-4 py-3 text-sm font-semibold text-white shadow-xl" role="status" aria-live="polite"></div>
   </main>
 
   <script>
     import { collection, doc, getDocs, getDoc, setDoc, addDoc, deleteDoc, query, orderBy, serverTimestamp } from 'firebase/firestore';
     import { httpsCallable } from 'firebase/functions';
-    import { ref, getDownloadURL } from 'firebase/storage';
+    import { ref, getDownloadURL, uploadBytes } from 'firebase/storage';
     import { observeAdmin, logoutAdmin, getAdminFirebase } from '../../lib/adminFirebase';
     import { formatFirebaseError, getFirebaseFunctions, isFirebaseConfigured } from '../../lib/firebase';
+    import {
+      defaultSiteSettings,
+      defaultContactSettings,
+      defaultServices,
+      defaultTestimonials,
+      defaultBlogPosts,
+      defaultGalleryItems,
+      defaultFaqs,
+      defaultIndustries,
+      defaultProcessSteps,
+      type SiteSettings,
+      type ContactSettings
+    } from '../../data/siteDefaults';
 
     interface EnquiryRecord {
       id: string;
@@ -130,8 +277,69 @@ import BaseLayout from '@layouts/BaseLayout.astro';
       assignedTo?: string | null;
       followUpAt?: string | null;
       createdAt?: any;
-      updatedAt?: any;
     }
+
+    type CmsType = 'services' | 'testimonials' | 'gallery' | 'blog' | 'faqs' | 'industries' | 'process';
+
+    interface CmsMeta {
+      title: string;
+      subtitle: string;
+      liveUrl: string;
+      addLabel: string;
+      defaults: Record<string, any>[];
+    }
+
+    const CMS_CONFIG: Record<CmsType, CmsMeta> = {
+      services: {
+        title: 'Services',
+        subtitle: 'Manage pest control services displayed on Home, Services page, and Quote form dropdown.',
+        liveUrl: '/services',
+        addLabel: '+ Add service',
+        defaults: defaultServices
+      },
+      testimonials: {
+        title: 'Customer Testimonials',
+        subtitle: 'Published reviews appear automatically in the "What customers say" section on the Home page.',
+        liveUrl: '/#testimonials',
+        addLabel: '+ Add testimonial',
+        defaults: defaultTestimonials
+      },
+      gallery: {
+        title: 'Work Gallery',
+        subtitle: 'Upload project photos or highlight recent treatments shown on the Gallery page.',
+        liveUrl: '/gallery',
+        addLabel: '+ Add gallery item',
+        defaults: defaultGalleryItems
+      },
+      blog: {
+        title: 'Blog Posts',
+        subtitle: 'Write practical pest control tips and toggle Publish to show them on the Blog page.',
+        liveUrl: '/blog',
+        addLabel: '+ Add blog post',
+        defaults: defaultBlogPosts
+      },
+      faqs: {
+        title: 'Frequently Asked Questions',
+        subtitle: 'Manage questions and answers displayed on the FAQs page.',
+        liveUrl: '/faqs',
+        addLabel: '+ Add FAQ',
+        defaults: defaultFaqs
+      },
+      industries: {
+        title: 'Industries Served',
+        subtitle: 'Manage industry cards displayed on the Home page and Industries page.',
+        liveUrl: '/industries',
+        addLabel: '+ Add industry',
+        defaults: defaultIndustries
+      },
+      process: {
+        title: 'Treatment Process Steps',
+        subtitle: 'Edit the step-by-step process shown on the Process page.',
+        liveUrl: '/process',
+        addLabel: '+ Add step',
+        defaults: defaultProcessSteps
+      }
+    };
 
     const shell = document.querySelector('#admin-shell') as HTMLElement;
     const loading = document.querySelector('#access-loading') as HTMLElement;
@@ -139,8 +347,27 @@ import BaseLayout from '@layouts/BaseLayout.astro';
     const statusText = document.querySelector('#admin-status') as HTMLElement;
     const photoModal = document.querySelector('#photo-modal') as HTMLElement;
     const photoModalBody = document.querySelector('#photo-modal-body') as HTMLElement;
+    const cmsModal = document.querySelector('#cms-modal') as HTMLElement;
+    const cmsModalTitle = document.querySelector('#cms-modal-title') as HTMLElement;
+    const cmsModalFields = document.querySelector('#cms-modal-fields') as HTMLElement;
+    const cmsModalForm = document.querySelector('#cms-modal-form') as HTMLFormElement;
+    const cmsModalError = document.querySelector('#cms-modal-error') as HTMLElement;
+    const saveCmsModalBtn = document.querySelector('#save-cms-modal') as HTMLButtonElement;
+    const toastEl = document.querySelector('#admin-toast') as HTMLElement;
+    const livePreviewLink = document.querySelector('#live-preview-link') as HTMLAnchorElement;
+
     let enquiries: EnquiryRecord[] = [];
-    let currentCmsType = 'services';
+    let currentCmsType: CmsType = 'testimonials';
+    let cmsRecords: Record<string, any>[] = [];
+    let editingCmsId: string | null = null;
+    let toastTimer: number | undefined;
+
+    function showToast(message: string) {
+      toastEl.textContent = message;
+      toastEl.classList.remove('hidden');
+      window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => toastEl.classList.add('hidden'), 3200);
+    }
 
     if (!isFirebaseConfigured()) {
       window.location.replace('/admin/login');
@@ -154,8 +381,7 @@ import BaseLayout from '@layouts/BaseLayout.astro';
         shell.classList.remove('hidden');
         const userText = document.querySelector('#admin-user') as HTMLElement;
         userText.textContent = user.email || user.uid;
-        await loadEnquiries();
-        await loadContact();
+        await Promise.all([loadEnquiries(), loadContact(), loadSiteSettings()]);
       });
     }
 
@@ -174,30 +400,32 @@ import BaseLayout from '@layouts/BaseLayout.astro';
         item.classList.toggle('text-white', active);
       });
       document.querySelectorAll('.admin-panel').forEach((panel) => panel.classList.add('hidden'));
-      const cmsTabs = ['services', 'blog', 'gallery', 'testimonials', 'faqs'];
-      if (cmsTabs.includes(tab)) {
+
+      if (tab in CMS_CONFIG) {
+        currentCmsType = tab as CmsType;
+        const meta = CMS_CONFIG[currentCmsType];
         document.querySelector('#cms-panel')?.classList.remove('hidden');
-        currentCmsType = tab;
-        (document.querySelector('#cms-title') as HTMLElement).textContent =
-          tab === 'blog' ? 'Blog posts' : tab === 'faqs' ? 'FAQs' : tab[0].toUpperCase() + tab.slice(1);
-        await loadCms(tab);
+        (document.querySelector('#cms-title') as HTMLElement).textContent = meta.title;
+        (document.querySelector('#cms-subtitle') as HTMLElement).textContent = meta.subtitle;
+        (document.querySelector('#cms-add') as HTMLElement).textContent = meta.addLabel;
+        (document.querySelector('#page-title') as HTMLElement).textContent = meta.title;
+        livePreviewLink.href = meta.liveUrl;
+        await loadCms(currentCmsType);
       } else {
         document.querySelector(`#${tab}-panel`)?.classList.remove('hidden');
+        const titles: Record<string, [string, string]> = {
+          overview: ['Overview', '/'],
+          enquiries: ['Enquiries & Leads', '/quote'],
+          site: ['Home & Brand', '/'],
+          contact: ['Contact Details', '/contact']
+        };
+        const [title, url] = titles[tab] || ['Dashboard', '/'];
+        (document.querySelector('#page-title') as HTMLElement).textContent = title;
+        livePreviewLink.href = url;
       }
-      const titles: Record<string, string> = {
-        overview: 'Overview',
-        enquiries: 'Enquiries & Quote Requests',
-        services: 'Services',
-        blog: 'Blog posts',
-        gallery: 'Gallery',
-        testimonials: 'Testimonials',
-        faqs: 'FAQs',
-        contact: 'Contact details'
-      };
-      (document.querySelector('#page-title') as HTMLElement).textContent = titles[tab] || 'Dashboard';
     }
 
-    document.querySelectorAll('.admin-tab').forEach((button) => {
+    document.querySelectorAll('.admin-tab, .quick-tab').forEach((button) => {
       button.addEventListener('click', async () => {
         const tab = (button as HTMLElement).dataset.tab;
         if (tab) await activateTab(tab);
@@ -207,6 +435,7 @@ import BaseLayout from '@layouts/BaseLayout.astro';
     document.querySelector('#jump-enquiries')?.addEventListener('click', () => activateTab('enquiries'));
     document.querySelector('#refresh-enquiries')?.addEventListener('click', () => loadEnquiries());
 
+    /* ================= ENQUIRIES ================= */
     async function loadEnquiries() {
       try {
         const { db } = getAdminFirebase();
@@ -224,7 +453,7 @@ import BaseLayout from '@layouts/BaseLayout.astro';
       const counts = statuses.map((status) => ({ status, count: enquiries.filter((item) => item.status === status).length }));
       counts.unshift({ status: 'Total', count: enquiries.length });
       document.querySelector('#metric-grid')!.innerHTML = counts
-        .map(({ status, count }) => `<article class="rounded-[14px] border border-slate-200 bg-white p-5"><strong class="block font-serif text-3xl">${count}</strong><span class="text-sm text-slate-600">${status}</span></article>`)
+        .map(({ status, count }) => `<article class="rounded-[14px] border border-slate-200 bg-white p-5 shadow-sm"><strong class="block font-serif text-3xl text-ink">${count}</strong><span class="text-sm text-slate-600">${status}</span></article>`)
         .join('');
 
       document.querySelector('#recent-enquiries')!.innerHTML = enquiries.length
@@ -315,7 +544,6 @@ import BaseLayout from '@layouts/BaseLayout.astro';
     }
     document.querySelector('#close-photo-modal')?.addEventListener('click', closePhotoModal);
     photoModal.addEventListener('click', (e) => { if (e.target === photoModal) closePhotoModal(); });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !photoModal.classList.contains('hidden')) closePhotoModal(); });
 
     async function updateEnquiry(enquiryId: string, payload: Record<string, unknown>) {
       statusText.textContent = 'Saving…';
@@ -326,6 +554,7 @@ import BaseLayout from '@layouts/BaseLayout.astro';
         await loadEnquiries();
         statusText.textContent = 'Changes saved and recorded in the audit log.';
         statusText.className = 'mt-3 min-h-6 text-sm text-green-700';
+        showToast('Enquiry updated');
       } catch (error) {
         statusText.textContent = formatFirebaseError(error, 'Could not save changes.');
         statusText.className = 'mt-3 min-h-6 text-sm text-red-700';
@@ -354,103 +583,523 @@ import BaseLayout from '@layouts/BaseLayout.astro';
       URL.revokeObjectURL(link.href);
     });
 
-    async function loadContact() {
-      const { db } = getAdminFirebase();
-      const fields = ['phone','whatsapp','email','address','hours'];
+    /* ================= HOME & BRAND SETTINGS ================= */
+    function fillSiteForm(values: Partial<SiteSettings>) {
+      const merged: SiteSettings = { ...defaultSiteSettings, ...values };
+      document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[data-site-field]').forEach((input) => {
+        const key = input.dataset.siteField as keyof SiteSettings;
+        const val = merged[key];
+        input.value = typeof val === 'string' ? val : '';
+      });
+      const pointsEl = document.querySelector('#site-about-points') as HTMLTextAreaElement;
+      pointsEl.value = (Array.isArray(merged.aboutPoints) ? merged.aboutPoints : defaultSiteSettings.aboutPoints).join('\n');
+    }
+
+    async function loadSiteSettings() {
       try {
-        const snapshot = await getDoc(doc(db, 'content', 'contact'));
-        const values: Record<string, string> = snapshot.exists() ? snapshot.data() as Record<string, string> : {};
-        document.querySelector('#contact-fields')!.innerHTML = fields.map((field) => `<label class="block text-sm font-semibold capitalize">${field}<input class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal" data-contact-field="${field}" value="${escapeHtml(values[field] || '')}" /></label>`).join('');
+        const { db } = getAdminFirebase();
+        const snap = await getDoc(doc(db, 'content', 'site'));
+        fillSiteForm(snap.exists() ? (snap.data() as Partial<SiteSettings>) : {});
       } catch {
-        document.querySelector('#contact-fields')!.innerHTML = fields.map((field) => `<label class="block text-sm font-semibold capitalize">${field}<input class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal" data-contact-field="${field}" /></label>`).join('');
+        fillSiteForm({});
       }
     }
 
-    document.querySelector('#save-contact')?.addEventListener('click', async () => {
-      const { db } = getAdminFirebase();
-      const contactStatus = document.querySelector('#contact-status') as HTMLElement;
-      const values: Record<string, string> = {};
-      document.querySelectorAll('[data-contact-field]').forEach((input) => {
-        values[(input as HTMLElement).dataset.contactField!] = (input as HTMLInputElement).value.trim();
+    document.querySelector('#reset-site-defaults')?.addEventListener('click', () => {
+      fillSiteForm(defaultSiteSettings);
+      showToast('Default Home & Brand text loaded (click Save to publish)');
+    });
+
+    document.querySelector('#site-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.querySelector('#save-site') as HTMLButtonElement;
+      const status = document.querySelector('#site-status') as HTMLElement;
+      const payload: Record<string, unknown> = {};
+      document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[data-site-field]').forEach((input) => {
+        payload[input.dataset.siteField!] = input.value.trim();
       });
+      const pointsText = (document.querySelector('#site-about-points') as HTMLTextAreaElement).value;
+      payload.aboutPoints = pointsText.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+
+      btn.disabled = true;
+      status.textContent = 'Saving…';
+      status.className = 'text-sm text-slate-600';
       try {
-        await setDoc(doc(db, 'content', 'contact'), { ...values, updatedAt: serverTimestamp() }, { merge: true });
-        contactStatus.textContent = 'Contact details saved.';
-        contactStatus.className = 'mt-3 min-h-6 text-sm text-green-700';
+        const { db } = getAdminFirebase();
+        await setDoc(doc(db, 'content', 'site'), { ...payload, updatedAt: serverTimestamp() }, { merge: true });
+        status.textContent = 'Saved and live on the website!';
+        status.className = 'text-sm text-green-700';
+        showToast('Home & Brand settings published!');
       } catch (error) {
-        contactStatus.textContent = formatFirebaseError(error, 'Could not save contact details.');
-        contactStatus.className = 'mt-3 min-h-6 text-sm text-red-700';
+        status.textContent = formatFirebaseError(error, 'Could not save site settings.');
+        status.className = 'text-sm text-red-700';
+      } finally {
+        btn.disabled = false;
       }
     });
 
-    async function loadCms(type: string) {
+    /* ================= CONTACT DETAILS ================= */
+    function fillContactForm(values: Partial<ContactSettings>) {
+      const merged = { ...defaultContactSettings, ...values };
+      document.querySelectorAll<HTMLInputElement>('[data-contact-field]').forEach((input) => {
+        const key = input.dataset.contactField as keyof ContactSettings;
+        input.value = merged[key] || '';
+      });
+    }
+
+    async function loadContact() {
+      try {
+        const { db } = getAdminFirebase();
+        const snapshot = await getDoc(doc(db, 'content', 'contact'));
+        fillContactForm(snapshot.exists() ? (snapshot.data() as Partial<ContactSettings>) : {});
+      } catch {
+        fillContactForm({});
+      }
+    }
+
+    document.querySelector('#reset-contact-defaults')?.addEventListener('click', () => {
+      fillContactForm(defaultContactSettings);
+      showToast('Default contact details filled (click Save to publish)');
+    });
+
+    document.querySelector('#contact-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const { db } = getAdminFirebase();
+      const btn = document.querySelector('#save-contact') as HTMLButtonElement;
+      const contactStatus = document.querySelector('#contact-status') as HTMLElement;
+      const values: Record<string, string> = {};
+      document.querySelectorAll<HTMLInputElement>('[data-contact-field]').forEach((input) => {
+        values[input.dataset.contactField!] = input.value.trim();
+      });
+
+      btn.disabled = true;
+      contactStatus.textContent = 'Saving…';
+      contactStatus.className = 'text-sm text-slate-600';
+      try {
+        await setDoc(doc(db, 'content', 'contact'), { ...values, updatedAt: serverTimestamp() }, { merge: true });
+        contactStatus.textContent = 'Contact details saved and live!';
+        contactStatus.className = 'text-sm text-green-700';
+        showToast('Contact details updated!');
+      } catch (error) {
+        contactStatus.textContent = formatFirebaseError(error, 'Could not save contact details.');
+        contactStatus.className = 'text-sm text-red-700';
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    /* ================= VISUAL CMS COLLECTIONS ================= */
+    async function loadCms(type: CmsType) {
       const list = document.querySelector('#cms-list') as HTMLElement;
-      list.textContent = 'Loading…';
+      const status = document.querySelector('#cms-status') as HTMLElement;
+      status.textContent = '';
+      list.innerHTML = '<p class="text-sm text-slate-500">Loading…</p>';
       try {
         const { db } = getAdminFirebase();
         const snapshot = await getDocs(collection(db, 'content', type, 'items'));
-        const records = snapshot.docs.map((item) => ({ id: item.id, ...item.data() }));
-        list.innerHTML = records.length ? records.map((record) => {
-          const json = JSON.stringify(record, (key, value) => (key === 'id' || key === 'createdAt' || key === 'updatedAt') ? undefined : value, 2);
-          return `<article class="rounded-xl border border-slate-200 p-4"><div class="mb-2 text-xs text-slate-500">${escapeHtml(record.id)}</div><textarea class="cms-json h-36 w-full rounded-lg border border-slate-300 p-3 font-mono text-xs" data-cms-id="${escapeHtml(record.id)}">${escapeHtml(json)}</textarea><div class="mt-3 flex gap-3"><button class="cms-save text-sm font-semibold text-blue-700 hover:underline" data-cms-id="${escapeHtml(record.id)}" type="button">Save</button><button class="cms-delete text-sm font-semibold text-red-700 hover:underline" data-cms-id="${escapeHtml(record.id)}" type="button">Delete</button></div></article>`;
-        }).join('') : '<p class="text-sm text-slate-600">No records in this collection yet. Click "+ Add record" to create one.</p>';
-
-        document.querySelectorAll('.cms-save').forEach((button) => button.addEventListener('click', () => saveCmsRecord(type, (button as HTMLElement).dataset.cmsId!)));
-        document.querySelectorAll('.cms-delete').forEach((button) => button.addEventListener('click', () => deleteCmsRecord(type, (button as HTMLElement).dataset.cmsId!)));
+        cmsRecords = snapshot.docs.map((item) => ({ id: item.id, ...item.data() }));
+        if (type === 'process') {
+          cmsRecords.sort((a, b) => Number(a.step || 0) - Number(b.step || 0));
+        }
+        renderCmsList(type);
       } catch (error) {
         list.innerHTML = `<p class="text-sm text-red-700">${escapeHtml(formatFirebaseError(error, 'Could not load content.'))}</p>`;
       }
     }
 
-    async function saveCmsRecord(type: string, id: string) {
-      const textarea = document.querySelector(`textarea[data-cms-id="${CSS.escape(id)}"]`) as HTMLTextAreaElement;
-      const status = document.querySelector('#cms-status') as HTMLElement;
+    function renderCmsList(type: CmsType) {
+      const list = document.querySelector('#cms-list') as HTMLElement;
+      if (!cmsRecords.length) {
+        list.innerHTML = `
+          <div class="col-span-full rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center">
+            <p class="font-semibold text-ink">No custom ${escapeHtml(CMS_CONFIG[type].title.toLowerCase())} saved in Firestore yet.</p>
+            <p class="mt-1 text-sm text-slate-600">Right now your website is showing built-in defaults. Click <strong>Import website defaults</strong> to edit existing items, or <strong>${escapeHtml(CMS_CONFIG[type].addLabel)}</strong> to create a new one.</p>
+            <div class="mt-4 flex flex-wrap justify-center gap-3">
+              <button type="button" id="empty-seed-btn" class="rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100">Import website defaults</button>
+              <button type="button" id="empty-add-btn" class="rounded-full bg-green-700 px-5 py-2 text-sm font-semibold text-white hover:bg-green-900">${escapeHtml(CMS_CONFIG[type].addLabel)}</button>
+            </div>
+          </div>`;
+        document.querySelector('#empty-seed-btn')?.addEventListener('click', () => seedDefaults(type));
+        document.querySelector('#empty-add-btn')?.addEventListener('click', () => openCmsModal(type, null));
+        return;
+      }
+
+      list.innerHTML = cmsRecords.map((rec) => {
+        const isPublished = rec.published !== false;
+        const badge = `<span class="rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${isPublished ? 'bg-mint text-green-900' : 'bg-slate-100 text-slate-600'}">${isPublished ? 'Published' : 'Draft'}</span>`;
+        let bodyHtml = '';
+
+        if (type === 'testimonials') {
+          const stars = '★'.repeat(Math.min(5, Math.max(1, Number(rec.rating || 5))));
+          bodyHtml = `
+            <div class="flex items-center justify-between gap-2"><span class="text-sm tracking-wider text-amber-500">${stars}</span>${badge}</div>
+            <p class="mt-2 line-clamp-3 text-sm text-slate-700">“${escapeHtml(rec.text || '')}”</p>
+            <div class="mt-3 text-xs"><strong class="text-ink">${escapeHtml(rec.name || '')}</strong> · <span class="text-slate-500">${escapeHtml(rec.place || '')}</span></div>
+          `;
+        } else if (type === 'services') {
+          const pts = Array.isArray(rec.includes) ? rec.includes : [];
+          bodyHtml = `
+            <div class="flex items-center justify-between gap-2"><span class="text-2xl">${escapeHtml(rec.icon || '🛡️')}</span>${badge}</div>
+            <h3 class="mt-2 text-base font-bold text-ink">${escapeHtml(rec.name || '')}</h3>
+            <p class="mt-1 line-clamp-2 text-xs text-slate-600">${escapeHtml(rec.summary || '')}</p>
+            ${pts.length ? `<p class="mt-2 text-[11px] text-slate-500">${pts.slice(0, 3).map(escapeHtml).join(' · ')}</p>` : ''}
+          `;
+        } else if (type === 'gallery') {
+          bodyHtml = `
+            <div class="mb-3 flex h-32 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-green-900 to-blue-700 text-white">
+              ${rec.imageUrl ? `<img src="${escapeHtml(rec.imageUrl)}" alt="${escapeHtml(rec.alt || rec.title || '')}" class="h-full w-full object-cover" />` : `<span class="px-3 text-center text-xs text-white/80">No photo uploaded (uses gradient card)</span>`}
+            </div>
+            <div class="flex items-center justify-between gap-2"><span class="text-xs font-semibold text-blue-700">${escapeHtml(rec.tag || '')}</span>${badge}</div>
+            <h3 class="mt-1 text-base font-bold text-ink">${escapeHtml(rec.title || '')}</h3>
+            ${rec.caption ? `<p class="mt-1 line-clamp-2 text-xs text-slate-600">${escapeHtml(rec.caption)}</p>` : ''}
+          `;
+        } else if (type === 'blog') {
+          bodyHtml = `
+            <div class="flex items-center justify-between gap-2"><span class="rounded-full bg-mint px-2.5 py-0.5 text-[11px] font-semibold text-green-900">${escapeHtml(rec.tag || 'Advice')}</span>${badge}</div>
+            <h3 class="mt-2 text-base font-bold text-ink">${escapeHtml(rec.title || '')}</h3>
+            <p class="mt-1 line-clamp-3 text-xs text-slate-600">${escapeHtml(rec.excerpt || rec.body || '')}</p>
+          `;
+        } else if (type === 'faqs') {
+          bodyHtml = `
+            <div class="flex items-center justify-between gap-2"><span class="text-xs font-semibold text-slate-500">FAQ</span>${badge}</div>
+            <h3 class="mt-2 text-sm font-bold text-ink">${escapeHtml(rec.question || '')}</h3>
+            <p class="mt-1 line-clamp-3 text-xs text-slate-600">${escapeHtml(rec.answer || '')}</p>
+          `;
+        } else if (type === 'industries') {
+          bodyHtml = `
+            <div class="flex items-center justify-between gap-2"><span class="text-2xl">${escapeHtml(rec.icon || '🏢')}</span>${badge}</div>
+            <h3 class="mt-2 text-base font-bold text-ink">${escapeHtml(rec.name || '')}</h3>
+            <p class="mt-1 line-clamp-3 text-xs text-slate-600">${escapeHtml(rec.description || '')}</p>
+          `;
+        } else if (type === 'process') {
+          bodyHtml = `
+            <div class="flex items-center justify-between gap-2"><span class="grid h-7 w-7 place-items-center rounded-full bg-green-700 text-xs font-bold text-white">${escapeHtml(rec.step || '1')}</span>${badge}</div>
+            <h3 class="mt-2 text-base font-bold text-ink">${escapeHtml(rec.title || '')}</h3>
+            <p class="mt-1 line-clamp-3 text-xs text-slate-600">${escapeHtml(rec.description || '')}</p>
+          `;
+        }
+
+        return `
+          <article class="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 transition hover:border-slate-300 hover:shadow-sm">
+            <div>${bodyHtml}</div>
+            <div class="mt-4 flex items-center justify-between gap-2 border-t border-slate-100 pt-3 text-xs font-semibold">
+              <button class="cms-toggle text-slate-600 hover:text-ink" data-id="${escapeHtml(rec.id)}" type="button">${isPublished ? 'Hide' : 'Publish'}</button>
+              <div class="flex gap-3">
+                <button class="cms-edit text-blue-700 hover:underline" data-id="${escapeHtml(rec.id)}" type="button">Edit</button>
+                <button class="cms-delete text-red-700 hover:underline" data-id="${escapeHtml(rec.id)}" type="button">Delete</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.cms-edit').forEach((btn) =>
+        btn.addEventListener('click', () => {
+          const id = (btn as HTMLElement).dataset.id!;
+          const rec = cmsRecords.find((r) => r.id === id) || null;
+          openCmsModal(type, rec);
+        })
+      );
+
+      document.querySelectorAll('.cms-toggle').forEach((btn) =>
+        btn.addEventListener('click', async () => {
+          const id = (btn as HTMLElement).dataset.id!;
+          const rec = cmsRecords.find((r) => r.id === id);
+          if (!rec) return;
+          const next = rec.published === false;
+          const { db } = getAdminFirebase();
+          await setDoc(doc(db, 'content', type, 'items', id), { published: next, updatedAt: serverTimestamp() }, { merge: true });
+          showToast(next ? 'Published to website' : 'Hidden from website');
+          await loadCms(type);
+        })
+      );
+
+      document.querySelectorAll('.cms-delete').forEach((btn) =>
+        btn.addEventListener('click', async () => {
+          const id = (btn as HTMLElement).dataset.id!;
+          if (!window.confirm('Delete this item permanently?')) return;
+          try {
+            const { db } = getAdminFirebase();
+            await deleteDoc(doc(db, 'content', type, 'items', id));
+            showToast('Item deleted');
+            await loadCms(type);
+          } catch (error) {
+            showToast(formatFirebaseError(error, 'Could not delete item.'));
+          }
+        })
+      );
+    }
+
+    async function seedDefaults(type: CmsType) {
+      if (cmsRecords.length > 0 && !window.confirm(`Add the built-in default ${CMS_CONFIG[type].title.toLowerCase()} into your editable list?`)) {
+        return;
+      }
+      const { db } = getAdminFirebase();
+      const colRef = collection(db, 'content', type, 'items');
       try {
-        const data = JSON.parse(textarea.value);
-        const { db } = getAdminFirebase();
-        await setDoc(doc(db, 'content', type, 'items', id), { ...data, updatedAt: serverTimestamp() }, { merge: true });
-        status.textContent = 'Record saved.';
-        status.className = 'mt-3 min-h-6 text-sm text-green-700';
+        for (const item of CMS_CONFIG[type].defaults) {
+          await addDoc(colRef, { ...item, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+        }
+        showToast(`Imported ${CMS_CONFIG[type].defaults.length} default items!`);
         await loadCms(type);
       } catch (error) {
-        status.textContent = formatFirebaseError(error, 'Could not save the record.');
-        status.className = 'mt-3 min-h-6 text-sm text-red-700';
+        showToast(formatFirebaseError(error, 'Could not import defaults.'));
       }
     }
 
-    async function deleteCmsRecord(type: string, id: string) {
-      if (!window.confirm(`Delete this ${type} record?`)) return;
-      const status = document.querySelector('#cms-status') as HTMLElement;
-      try {
-        const { db } = getAdminFirebase();
-        await deleteDoc(doc(db, 'content', type, 'items', id));
-        status.textContent = 'Record deleted.';
-        status.className = 'mt-3 min-h-6 text-sm text-green-700';
-        await loadCms(type);
-      } catch (error) {
-        status.textContent = formatFirebaseError(error, 'Could not delete the record.');
-        status.className = 'mt-3 min-h-6 text-sm text-red-700';
-      }
+    document.querySelector('#cms-seed')?.addEventListener('click', () => seedDefaults(currentCmsType));
+    document.querySelector('#cms-add')?.addEventListener('click', () => openCmsModal(currentCmsType, null));
+
+    function slugify(text: string) {
+      return text.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
     }
 
-    document.querySelector('#cms-add')?.addEventListener('click', async () => {
-      const status = document.querySelector('#cms-status') as HTMLElement;
-      const defaults: Record<string, Record<string, unknown>> = {
-        services: { name: 'New service', slug: 'new-service', summary: '', includes: [] },
-        blog: { title: 'New post', slug: 'new-post', tag: 'Pest Advice', excerpt: '', body: '', published: false },
-        gallery: { title: 'New gallery item', tag: 'Residential', imageUrl: '', alt: '', caption: '' },
-        testimonials: { name: 'Customer name', place: '', text: '', rating: 5 },
-        faqs: { question: 'New question', answer: '', published: true }
-      };
+    function openCmsModal(type: CmsType, record: Record<string, any> | null) {
+      editingCmsId = record?.id || null;
+      cmsModalError.textContent = '';
+      cmsModalTitle.textContent = `${record ? 'Edit' : 'Add'} ${CMS_CONFIG[type].title.replace(/s$/, '')}`;
+      const r = record || {};
+      const publishedChecked = r.published !== false ? 'checked' : '';
+
+      const publishToggle = `
+        <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
+          <input id="f-published" type="checkbox" class="h-4 w-4 accent-green-700" ${publishedChecked} />
+          <div>
+            <strong class="block text-sm text-ink">Publish on live website</strong>
+            <span class="text-xs text-slate-500">Uncheck to save as a hidden draft.</span>
+          </div>
+        </label>`;
+
+      if (type === 'testimonials') {
+        const rating = Math.min(5, Math.max(1, Number(r.rating || 5)));
+        cmsModalFields.innerHTML = `
+          <label class="block text-sm font-semibold">Customer Name *<input id="f-name" required class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal" placeholder="e.g. Priya Sharma" value="${escapeHtml(r.name || '')}" /></label>
+          <label class="block text-sm font-semibold">Locality / City *<input id="f-place" required class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal" placeholder="e.g. Sector 56, Gurugram" value="${escapeHtml(r.place || '')}" /></label>
+          <div>
+            <span class="block text-sm font-semibold">Star Rating</span>
+            <input id="f-rating" type="hidden" value="${rating}" />
+            <div class="mt-1.5 flex gap-2" id="star-picker">
+              ${[1,2,3,4,5].map((n) => `<button type="button" data-star="${n}" class="star-btn rounded-lg border px-3 py-1.5 text-lg transition ${n <= rating ? 'border-amber-400 bg-amber-50 text-amber-500' : 'border-slate-200 text-slate-300'}">★</button>`).join('')}
+            </div>
+          </div>
+          <label class="block text-sm font-semibold">Review Quote *<textarea id="f-text" required rows="3" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal" placeholder="What did the customer say about the service?">${escapeHtml(r.text || '')}</textarea></label>
+          ${publishToggle}
+        `;
+        document.querySelectorAll('.star-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const val = Number((btn as HTMLElement).dataset.star);
+            (document.querySelector('#f-rating') as HTMLInputElement).value = String(val);
+            document.querySelectorAll('.star-btn').forEach((b) => {
+              const s = Number((b as HTMLElement).dataset.star);
+              b.className = `star-btn rounded-lg border px-3 py-1.5 text-lg transition ${s <= val ? 'border-amber-400 bg-amber-50 text-amber-500' : 'border-slate-200 text-slate-300'}`;
+            });
+          });
+        });
+      } else if (type === 'services') {
+        const icons = ['🪳','🐀','🏠','🛏️','🦟','💨','🪵','🛡️','🧼','🪰'];
+        const includesText = Array.isArray(r.includes) ? r.includes.join('\n') : '';
+        cmsModalFields.innerHTML = `
+          <div>
+            <span class="block text-sm font-semibold">Icon</span>
+            <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
+              <input id="f-icon" class="w-16 rounded-lg border border-slate-300 px-2 py-1.5 text-center text-xl" value="${escapeHtml(r.icon || '🛡️')}" />
+              ${icons.map((ic) => `<button type="button" class="icon-pick rounded-lg border border-slate-200 px-2.5 py-1 text-lg hover:bg-mint" data-icon="${ic}">${ic}</button>`).join('')}
+            </div>
+          </div>
+          <label class="block text-sm font-semibold">Service Name *<input id="f-name" required class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal" placeholder="e.g. Termite Control" value="${escapeHtml(r.name || '')}" /></label>
+          <label class="block text-sm font-semibold">URL Slug<input id="f-slug" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-mono text-xs font-normal" placeholder="auto-generated-from-name" value="${escapeHtml(r.slug || '')}" /></label>
+          <label class="block text-sm font-semibold">Short Summary *<textarea id="f-summary" required rows="2" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal" placeholder="Brief description of the treatment">${escapeHtml(r.summary || '')}</textarea></label>
+          <label class="block text-sm font-semibold">What is included <span class="font-normal text-slate-500">(one bullet point per line)</span><textarea id="f-includes" rows="4" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal" placeholder="Initial inspection&#10;Targeted gel baiting&#10;Written warranty">${escapeHtml(includesText)}</textarea></label>
+          ${publishToggle}
+        `;
+        document.querySelectorAll('.icon-pick').forEach((b) =>
+          b.addEventListener('click', () => { (document.querySelector('#f-icon') as HTMLInputElement).value = (b as HTMLElement).dataset.icon || '🛡️'; })
+        );
+        const nameInput = document.querySelector('#f-name') as HTMLInputElement;
+        const slugInput = document.querySelector('#f-slug') as HTMLInputElement;
+        let slugEdited = Boolean(r.slug);
+        slugInput.addEventListener('input', () => { slugEdited = true; });
+        nameInput.addEventListener('input', () => { if (!slugEdited) slugInput.value = slugify(nameInput.value); });
+      } else if (type === 'gallery') {
+        cmsModalFields.innerHTML = `
+          <label class="block text-sm font-semibold">Project Title *<input id="f-title" required class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal" placeholder="e.g. Hotel kitchen, Aerocity" value="${escapeHtml(r.title || '')}" /></label>
+          <label class="block text-sm font-semibold">Category / Location Tag *<input id="f-tag" required class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal" placeholder="e.g. Cockroach Control · Gurugram" value="${escapeHtml(r.tag || '')}" /></label>
+          <label class="block text-sm font-semibold">Short Caption<textarea id="f-caption" rows="2" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal" placeholder="Describe the work done">${escapeHtml(r.caption || '')}</textarea></label>
+          <div class="rounded-xl border border-slate-200 p-3.5">
+            <label class="block text-sm font-semibold" for="f-gallery-file">Upload Project Photo <span class="font-normal text-slate-500">(optional)</span></label>
+            <input id="f-gallery-file" type="file" accept="image/jpeg,image/png,image/webp" class="mt-2 w-full text-xs file:mr-3 file:rounded-full file:border-0 file:bg-mint file:px-3 file:py-1.5 file:font-semibold file:text-green-900" />
+            <p id="f-upload-status" class="mt-1.5 text-xs text-slate-500"></p>
+            <label class="mt-3 block text-xs font-semibold text-slate-600">Or Image URL<input id="f-imageUrl" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-normal" placeholder="https://..." value="${escapeHtml(r.imageUrl || '')}" /></label>
+            <img id="f-gallery-preview" src="${escapeHtml(r.imageUrl || '')}" alt="Preview" class="mt-2 max-h-32 rounded-lg object-cover ${r.imageUrl ? '' : 'hidden'}" />
+          </div>
+          <label class="block text-sm font-semibold">Image Alt Text<input id="f-alt" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal" placeholder="Accessible photo description" value="${escapeHtml(r.alt || '')}" /></label>
+          ${publishToggle}
+        `;
+        const urlInput = document.querySelector('#f-imageUrl') as HTMLInputElement;
+        const previewImg = document.querySelector('#f-gallery-preview') as HTMLImageElement;
+        const uploadStatus = document.querySelector('#f-upload-status') as HTMLElement;
+        urlInput.addEventListener('input', () => {
+          if (urlInput.value.trim()) {
+            previewImg.src = urlInput.value.trim();
+            previewImg.classList.remove('hidden');
+          } else {
+            previewImg.classList.add('hidden');
+          }
+        });
+        document.querySelector('#f-gallery-file')?.addEventListener('change', async (e) => {
+          const file = (e.target as HTMLInputElement).files?.[0];
+          if (!file) return;
+          if (file.size > 5_000_000) { uploadStatus.textContent = 'Please choose an image under 5 MB.'; return; }
+          uploadStatus.textContent = 'Uploading to Firebase Storage…';
+          try {
+            const { storage } = getAdminFirebase();
+            const safeName = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+            const storageRef = ref(storage, `gallery/${safeName}`);
+            await uploadBytes(storageRef, file, { contentType: file.type });
+            const downloadUrl = await getDownloadURL(storageRef);
+            urlInput.value = downloadUrl;
+            previewImg.src = downloadUrl;
+            previewImg.classList.remove('hidden');
+            uploadStatus.textContent = 'Photo uploaded! Click Save changes to publish.';
+          } catch (error) {
+            uploadStatus.textContent = formatFirebaseError(error, 'Upload failed.');
+          }
+        });
+      } else if (type === 'blog') {
+        cmsModalFields.innerHTML = `
+          <label class="block text-sm font-semibold">Article Title *<input id="f-title" required class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal" placeholder="e.g. 5 Early Signs of Termites" value="${escapeHtml(r.title || '')}" /></label>
+          <div class="grid gap-3 sm:grid-cols-2">
+            <label class="block text-sm font-semibold">Category Tag<input id="f-tag" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal" placeholder="e.g. Termites" value="${escapeHtml(r.tag || 'Pest Advice')}" /></label>
+            <label class="block text-sm font-semibold">URL Slug<input id="f-slug" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-mono text-xs font-normal" value="${escapeHtml(r.slug || '')}" /></label>
+          </div>
+          <label class="block text-sm font-semibold">Short Excerpt *<textarea id="f-excerpt" required rows="2" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal" placeholder="1–2 sentence preview shown on the Blog card">${escapeHtml(r.excerpt || '')}</textarea></label>
+          <label class="block text-sm font-semibold">Full Article Body<textarea id="f-body" rows="5" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal" placeholder="Detailed advice shown when readers click Read article">${escapeHtml(r.body || '')}</textarea></label>
+          ${publishToggle}
+        `;
+        const titleInput = document.querySelector('#f-title') as HTMLInputElement;
+        const slugInput = document.querySelector('#f-slug') as HTMLInputElement;
+        let slugEdited = Boolean(r.slug);
+        slugInput.addEventListener('input', () => { slugEdited = true; });
+        titleInput.addEventListener('input', () => { if (!slugEdited) slugInput.value = slugify(titleInput.value); });
+      } else if (type === 'faqs') {
+        cmsModalFields.innerHTML = `
+          <label class="block text-sm font-semibold">Question *<input id="f-question" required class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal" placeholder="e.g. Are treatments safe for pets?" value="${escapeHtml(r.question || '')}" /></label>
+          <label class="block text-sm font-semibold">Answer *<textarea id="f-answer" required rows="4" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal" placeholder="Clear, reassuring answer for customers">${escapeHtml(r.answer || '')}</textarea></label>
+          ${publishToggle}
+        `;
+      } else if (type === 'industries') {
+        const icons = ['🏡','🏢','🏭','🏥','🏫','🏨','🍽️','🏪'];
+        cmsModalFields.innerHTML = `
+          <div>
+            <span class="block text-sm font-semibold">Icon</span>
+            <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
+              <input id="f-icon" class="w-16 rounded-lg border border-slate-300 px-2 py-1.5 text-center text-xl" value="${escapeHtml(r.icon || '🏢')}" />
+              ${icons.map((ic) => `<button type="button" class="icon-pick rounded-lg border border-slate-200 px-2.5 py-1 text-lg hover:bg-mint" data-icon="${ic}">${ic}</button>`).join('')}
+            </div>
+          </div>
+          <label class="block text-sm font-semibold">Industry Name *<input id="f-name" required class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal" placeholder="e.g. Residential" value="${escapeHtml(r.name || '')}" /></label>
+          <label class="block text-sm font-semibold">Description *<textarea id="f-description" required rows="3" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal">${escapeHtml(r.description || '')}</textarea></label>
+          ${publishToggle}
+        `;
+        document.querySelectorAll('.icon-pick').forEach((b) =>
+          b.addEventListener('click', () => { (document.querySelector('#f-icon') as HTMLInputElement).value = (b as HTMLElement).dataset.icon || '🏢'; })
+        );
+      } else if (type === 'process') {
+        cmsModalFields.innerHTML = `
+          <label class="block text-sm font-semibold">Step Number *<input id="f-step" type="number" min="1" max="20" required class="mt-1 w-28 rounded-lg border border-slate-300 px-3 py-2.5 font-normal" value="${escapeHtml(r.step || cmsRecords.length + 1)}" /></label>
+          <label class="block text-sm font-semibold">Step Title *<input id="f-title" required class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal" placeholder="e.g. Inspect" value="${escapeHtml(r.title || '')}" /></label>
+          <label class="block text-sm font-semibold">Description *<textarea id="f-description" required rows="3" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal">${escapeHtml(r.description || '')}</textarea></label>
+          ${publishToggle}
+        `;
+      }
+
+      cmsModal.classList.remove('hidden');
+      cmsModal.classList.add('flex');
+    }
+
+    function closeCmsModal() {
+      cmsModal.classList.add('hidden');
+      cmsModal.classList.remove('flex');
+      editingCmsId = null;
+    }
+    document.querySelector('#close-cms-modal')?.addEventListener('click', closeCmsModal);
+    document.querySelector('#cancel-cms-modal')?.addEventListener('click', closeCmsModal);
+    cmsModal.addEventListener('click', (e) => { if (e.target === cmsModal) closeCmsModal(); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (!cmsModal.classList.contains('hidden')) closeCmsModal();
+        if (!photoModal.classList.contains('hidden')) closePhotoModal();
+      }
+    });
+
+    cmsModalForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      cmsModalError.textContent = '';
+      const val = (id: string) => (document.querySelector(`#${id}`) as HTMLInputElement | HTMLTextAreaElement | null)?.value.trim() || '';
+      const published = (document.querySelector('#f-published') as HTMLInputElement | null)?.checked ?? true;
+
+      let payload: Record<string, unknown> = { published };
+      if (currentCmsType === 'testimonials') {
+        const name = val('f-name');
+        const place = val('f-place');
+        const text = val('f-text');
+        const rating = Math.min(5, Math.max(1, Number(val('f-rating') || 5)));
+        if (!name || !text) { cmsModalError.textContent = 'Enter both customer name and review quote.'; return; }
+        payload = { name, place, text, rating, published };
+      } else if (currentCmsType === 'services') {
+        const name = val('f-name');
+        const summary = val('f-summary');
+        const slug = val('f-slug') || slugify(name);
+        const icon = val('f-icon') || '🛡️';
+        const includes = val('f-includes').split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+        if (!name || !summary) { cmsModalError.textContent = 'Enter both service name and summary.'; return; }
+        payload = { icon, name, slug, summary, includes, published };
+      } else if (currentCmsType === 'gallery') {
+        const title = val('f-title');
+        const tag = val('f-tag');
+        if (!title) { cmsModalError.textContent = 'Enter a project title.'; return; }
+        payload = { title, tag, caption: val('f-caption'), imageUrl: val('f-imageUrl'), alt: val('f-alt') || title, published };
+      } else if (currentCmsType === 'blog') {
+        const title = val('f-title');
+        const excerpt = val('f-excerpt');
+        if (!title || !excerpt) { cmsModalError.textContent = 'Enter both article title and excerpt.'; return; }
+        payload = { title, slug: val('f-slug') || slugify(title), tag: val('f-tag') || 'Pest Advice', excerpt, body: val('f-body'), published };
+      } else if (currentCmsType === 'faqs') {
+        const question = val('f-question');
+        const answer = val('f-answer');
+        if (!question || !answer) { cmsModalError.textContent = 'Enter both question and answer.'; return; }
+        payload = { question, answer, published };
+      } else if (currentCmsType === 'industries') {
+        const name = val('f-name');
+        const description = val('f-description');
+        if (!name || !description) { cmsModalError.textContent = 'Enter industry name and description.'; return; }
+        payload = { icon: val('f-icon') || '🏢', name, description, published };
+      } else if (currentCmsType === 'process') {
+        const title = val('f-title');
+        const description = val('f-description');
+        const step = Number(val('f-step') || 1);
+        if (!title || !description) { cmsModalError.textContent = 'Enter step title and description.'; return; }
+        payload = { step, title, description, published };
+      }
+
+      saveCmsModalBtn.disabled = true;
+      saveCmsModalBtn.textContent = 'Saving…';
       try {
         const { db } = getAdminFirebase();
-        await addDoc(collection(db, 'content', currentCmsType, 'items'), { ...defaults[currentCmsType], createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
-        status.textContent = 'Record added.';
-        status.className = 'mt-3 min-h-6 text-sm text-green-700';
-        await loadCms(currentCmsType);
+        if (editingCmsId) {
+          await setDoc(doc(db, 'content', currentCmsType, 'items', editingCmsId), { ...payload, updatedAt: serverTimestamp() }, { merge: true });
+        } else {
+          await addDoc(collection(db, 'content', currentCmsType, 'items'), { ...payload, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+        }
+        const savedType = currentCmsType;
+        closeCmsModal();
+        showToast('Saved! Changes are live on the website.');
+        await loadCms(savedType);
       } catch (error) {
-        status.textContent = formatFirebaseError(error, 'Could not add the record.');
-        status.className = 'mt-3 min-h-6 text-sm text-red-700';
+        cmsModalError.textContent = formatFirebaseError(error, 'Could not save changes.');
+      } finally {
+        saveCmsModalBtn.disabled = false;
+        saveCmsModalBtn.textContent = 'Save changes';
       }
     });
 

@@ -5,8 +5,8 @@ import { getFirestore, FieldValue } from "firebase-admin/firestore";
 import { getStorage } from "firebase-admin/storage";
 import { logger } from "firebase-functions";
 import { createHash, randomUUID } from "node:crypto";
-import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import { calculateQuote, money } from "./quote.js";
+import { formatInr, generateQuotePdfBuffer } from "./pdfQuote.js";
 
 initializeApp();
 
@@ -61,50 +61,6 @@ function escapeHtml(value) {
     '"': "&quot;",
     "'": "&#039;",
   })[char]);
-}
-
-function pdfSafeText(value) {
-  return String(value ?? "")
-    .replace(/\u20B9/g, "INR ")
-    .replace(/[\u2018\u2019]/g, "'")
-    .replace(/[\u201C\u201D]/g, '"')
-    .replace(/[\u2013\u2014]/g, "-")
-    .replace(/\u2026/g, "...")
-    .replace(/[^\x20-\x7E\xA0-\xFF]/g, " ");
-}
-
-function wrapText(text, maxChars) {
-  const paragraphs = pdfSafeText(text).split(/\n/);
-  const lines = [];
-  for (const paragraph of paragraphs) {
-    const trimmed = paragraph.trim();
-    if (!trimmed) {
-      lines.push("");
-      continue;
-    }
-    const words = trimmed.split(/\s+/);
-    let current = "";
-    for (const word of words) {
-      if (word.length > maxChars) {
-        if (current) {
-          lines.push(current);
-          current = "";
-        }
-        for (let i = 0; i < word.length; i += maxChars) {
-          lines.push(word.slice(i, i + maxChars));
-        }
-      } else if (!current) {
-        current = word;
-      } else if (current.length + 1 + word.length <= maxChars) {
-        current += " " + word;
-      } else {
-        lines.push(current);
-        current = word;
-      }
-    }
-    if (current) lines.push(current);
-  }
-  return lines;
 }
 
 export const updateEnquiry = onCall(
@@ -233,144 +189,45 @@ export const createQuote = onCall(
     const quoteId = randomUUID();
     const reference = `IPC-Q-${Date.now().toString().slice(-8)}-${randomUUID().slice(0, 4).toUpperCase()}`;
 
-    const pdf = await PDFDocument.create();
-    const font = await pdf.embedFont(StandardFonts.Helvetica);
-    const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
-    const pageWidth = 595.28;
-    const pageHeight = 841.89;
-    let page = pdf.addPage([pageWidth, pageHeight]);
-    let y = 790;
-
-    const ensureSpace = (needed = 24) => {
-      if (y - needed < 60) {
-        page = pdf.addPage([pageWidth, pageHeight]);
-        y = 790;
-      }
-    };
-
-    const drawLine = (text, options = {}) => {
-      const {
-        x = 50,
-        size = 10,
-        useBold = false,
-        lineHeight = size + 5,
-        color,
-      } = options;
-      ensureSpace(lineHeight);
-      page.drawText(pdfSafeText(text), {
-        x,
-        y,
-        size,
-        font: useBold ? bold : font,
-        ...(color ? { color } : {}),
-      });
-      y -= lineHeight;
-    };
-
-    drawLine("INDIAN PEST CONTROL", {
-      size: 18,
-      useBold: true,
-      lineHeight: 24,
-      color: rgb(0.055, 0.42, 0.27),
-    });
-    drawLine(`Quotation: ${reference}`, {
-      size: 12,
-      useBold: true,
-      lineHeight: 22,
-    });
-    drawLine(`Customer: ${customerName}`, { size: 10, lineHeight: 16 });
-
-    if (customerAddress) {
-      const addressLines = wrapText(`Address: ${customerAddress}`, 82);
-      for (const line of addressLines) {
-        drawLine(line, { size: 10, lineHeight: 15 });
-      }
-    }
-    if (customerPhone) {
-      drawLine(`Phone: ${customerPhone}`, { size: 10, lineHeight: 15 });
-    }
-    if (customerEmail) {
-      drawLine(`Email: ${customerEmail}`, { size: 10, lineHeight: 18 });
-    } else {
-      y -= 6;
+    let company = {};
+    try {
+      const [siteSnap, contactSnap] = await Promise.all([
+        db.collection("content").doc("site").get(),
+        db.collection("content").doc("contact").get(),
+      ]);
+      const siteData = siteSnap.exists ? siteSnap.data() : {};
+      const contactData = contactSnap.exists ? contactSnap.data() : {};
+      company = {
+        brandName: siteData.brandName || "INDIAN PEST CONTROL",
+        tagline: siteData.heroBadge || "Integrated Pest Management · Delhi NCR (Est. 2002)",
+        serviceAreas: siteData.serviceAreas,
+        phone: contactData.phone,
+        email: contactData.email,
+        address: contactData.address,
+      };
+    } catch {
+      // Fallback to built-in company defaults inside PDF generator
     }
 
-    ensureSpace(24);
-    page.drawLine({
-      start: { x: 50, y: y + 4 },
-      end: { x: 545, y: y + 4 },
-      thickness: 0.75,
-      color: rgb(0.82, 0.86, 0.84),
+    const pdfBytes = await generateQuotePdfBuffer({
+      reference,
+      issueDateIso: new Date().toISOString().slice(0, 10),
+      validity,
+      customerName,
+      customerPhone,
+      customerEmail,
+      customerAddress,
+      items: totals.items,
+      subtotal: totals.subtotal,
+      discountPercent,
+      discount: totals.discount,
+      taxPercent,
+      tax: totals.tax,
+      total: totals.total,
+      terms,
+      notes,
+      company,
     });
-    y -= 10;
-
-    totals.items.forEach((item, index) => {
-      const descLines = wrapText(`${index + 1}. ${item.description}`, 46);
-      ensureSpace(Math.max(18, descLines.length * 14 + 6));
-      const startY = y;
-      for (const line of descLines) {
-        page.drawText(line, { x: 50, y, size: 10, font });
-        y -= 14;
-      }
-      page.drawText(
-        pdfSafeText(
-          `${item.quantity} x INR ${item.price.toFixed(2)} = INR ${item.amount.toFixed(2)}`,
-        ),
-        { x: 330, y: startY, size: 9, font },
-      );
-      y -= 6;
-    });
-
-    y -= 10;
-    ensureSpace(80);
-    page.drawLine({
-      start: { x: 330, y: y + 10 },
-      end: { x: 545, y: y + 10 },
-      thickness: 0.75,
-      color: rgb(0.82, 0.86, 0.84),
-    });
-    drawLine(`Subtotal: INR ${totals.subtotal.toFixed(2)}`, {
-      x: 330,
-      size: 10,
-      lineHeight: 16,
-    });
-    drawLine(
-      `Discount (${discountPercent.toFixed(2)}%): -INR ${totals.discount.toFixed(2)}`,
-      { x: 330, size: 10, lineHeight: 16 },
-    );
-    drawLine(
-      `Tax (${taxPercent.toFixed(2)}%): INR ${totals.tax.toFixed(2)}`,
-      { x: 330, size: 10, lineHeight: 18 },
-    );
-    drawLine(`Total: INR ${totals.total.toFixed(2)}`, {
-      x: 330,
-      size: 12,
-      useBold: true,
-      lineHeight: 26,
-    });
-
-    if (validity) {
-      drawLine(`Valid until: ${validity}`, { size: 9, lineHeight: 18 });
-    }
-    if (terms) {
-      drawLine("Terms & Conditions:", {
-        size: 10,
-        useBold: true,
-        lineHeight: 14,
-      });
-      for (const line of wrapText(terms, 92)) {
-        drawLine(line || " ", { size: 8.5, lineHeight: 12 });
-      }
-      y -= 6;
-    }
-    if (notes) {
-      drawLine("Notes:", { size: 10, useBold: true, lineHeight: 14 });
-      for (const line of wrapText(notes, 92)) {
-        drawLine(line || " ", { size: 8.5, lineHeight: 12 });
-      }
-    }
-
-    const pdfBytes = await pdf.save();
     const pdfPath = `quotes/${quoteId}/${reference}.pdf`;
     await getStorage()
       .bucket()
@@ -453,12 +310,78 @@ export const sendQuote = onCall(
         "The customer email is missing.",
       );
 
-    const apiKey = resendApiKey.value();
-    if (!apiKey)
+    const apiKey = resendApiKey.value() || process.env.RESEND_API_KEY || "";
+    const fromAddress = process.env.EMAIL_FROM || DEFAULT_EMAIL_FROM;
+    const isEmulator = process.env.FUNCTIONS_EMULATOR === "true";
+
+    let contactPhone = "";
+    let contactEmail = "";
+    try {
+      const contactSnap = await db.collection("content").doc("contact").get();
+      if (contactSnap.exists) {
+        contactPhone = contactSnap.data().phone || "";
+        contactEmail = contactSnap.data().email || "";
+      }
+    } catch {
+      // Optional contact metadata
+    }
+
+    const emailHtml = `
+      <div style="font-family:Arial,sans-serif;max-width:600px;color:#10202b;line-height:1.6;">
+        <div style="background:#0e6b45;color:#ffffff;padding:16px 20px;border-radius:10px 10px 0 0;">
+          <strong style="font-size:18px;">Indian Pest Control</strong>
+          <div style="font-size:12px;opacity:0.9;">Pest Management Quotation</div>
+        </div>
+        <div style="border:1px solid #dce6e1;border-top:none;padding:20px;border-radius:0 0 10px 10px;">
+          <p>Dear ${escapeHtml(quote.customerName)},</p>
+          <p>Thank you for contacting Indian Pest Control. Please find your detailed pest control quotation attached as a PDF.</p>
+          <table style="width:100%;border-collapse:collapse;margin:16px 0;background:#eaf4ef;border-radius:8px;">
+            <tr><td style="padding:8px 12px;font-size:13px;"><strong>Quote Reference</strong></td><td style="padding:8px 12px;font-size:13px;text-align:right;">${escapeHtml(quote.reference)}</td></tr>
+            <tr><td style="padding:8px 12px;font-size:13px;"><strong>Grand Total (incl. taxes)</strong></td><td style="padding:8px 12px;font-size:13px;text-align:right;"><strong>INR ${escapeHtml(formatInr(quote.total))}</strong></td></tr>
+            ${quote.validity ? `<tr><td style="padding:8px 12px;font-size:13px;"><strong>Valid Until</strong></td><td style="padding:8px 12px;font-size:13px;text-align:right;">${escapeHtml(quote.validity)}</td></tr>` : ""}
+          </table>
+          <p>If you would like to confirm a slot or discuss any adjustments, simply reply to this email${contactPhone ? ` or call us at <strong>${escapeHtml(contactPhone)}</strong>` : ""}.</p>
+          <p style="margin-top:20px;font-size:13px;color:#58687a;">Warm regards,<br><strong>Indian Pest Control</strong>${contactEmail ? `<br>${escapeHtml(contactEmail)}` : ""}</p>
+        </div>
+      </div>
+    `;
+
+    if (!apiKey) {
+      if (isEmulator) {
+        logger.info("Simulated quote email in emulator (RESEND_API_KEY not set)", {
+          quoteId,
+          from: fromAddress,
+          to: quote.customerEmail,
+          subject: `Pest control quote ${quote.reference}`,
+          attachment: `${quote.reference}.pdf`,
+        });
+        await quoteRef.set(
+          {
+            status: "Sent (Simulated)",
+            sentAt: FieldValue.serverTimestamp(),
+            updatedAt: FieldValue.serverTimestamp(),
+          },
+          { merge: true },
+        );
+        await db.collection("audit").add({
+          action: "quote_sent_simulated",
+          quoteId,
+          reference: quote.reference,
+          actorUid: request.auth.uid,
+          createdAt: FieldValue.serverTimestamp(),
+        });
+        return {
+          success: true,
+          simulated: true,
+          to: quote.customerEmail,
+          from: fromAddress,
+        };
+      }
       throw new HttpsError(
         "failed-precondition",
-        "Email delivery is not configured.",
+        "Email delivery is not configured. Set RESEND_API_KEY in Firebase Secret Manager.",
       );
+    }
 
     const file = await getStorage().bucket().file(quote.pdfPath).download();
     const response = await fetch("https://api.resend.com/emails", {
@@ -468,10 +391,10 @@ export const sendQuote = onCall(
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        from: process.env.EMAIL_FROM || DEFAULT_EMAIL_FROM,
+        from: fromAddress,
         to: [quote.customerEmail],
         subject: `Pest control quote ${quote.reference}`,
-        html: `<p>Dear ${escapeHtml(quote.customerName)},</p><p>Please find your pest control quote attached.</p><p><strong>Quote:</strong> ${escapeHtml(quote.reference)}<br><strong>Total:</strong> INR ${Number(quote.total).toFixed(2)}</p><p>Indian Pest Control</p>`,
+        html: emailHtml,
         attachments: [
           {
             filename: `${quote.reference}.pdf`,
@@ -483,11 +406,15 @@ export const sendQuote = onCall(
 
     if (!response.ok) {
       const detail = await response.text();
-      logger.error("Quote email failed", { quoteId, detail });
-      throw new HttpsError(
-        "internal",
-        "The email provider rejected the quote.",
-      );
+      logger.error("Quote email failed", { quoteId, status: response.status, detail });
+      let providerMessage = "The email provider rejected the quote.";
+      try {
+        const parsed = JSON.parse(detail);
+        if (parsed?.message) providerMessage = `Email provider error: ${parsed.message}`;
+      } catch {
+        // Non-JSON response from provider
+      }
+      throw new HttpsError("failed-precondition", providerMessage);
     }
 
     await quoteRef.set(
@@ -505,7 +432,7 @@ export const sendQuote = onCall(
       actorUid: request.auth.uid,
       createdAt: FieldValue.serverTimestamp(),
     });
-    return { success: true };
+    return { success: true, simulated: false, to: quote.customerEmail };
   },
 );
 

@@ -12,15 +12,15 @@ const { service } = Astro.props;
 ---
 <BaseLayout title={`${service.name} in Delhi NCR | Indian Pest Control`} description={service.summary}>
   <Header />
-  <main id="main-content" class="mx-auto max-w-[1180px] px-[22px] py-16 md:py-20">
+  <main id="main-content" class="mx-auto max-w-[1180px] px-[22px] py-16 md:py-20" data-service-slug={service.slug}>
     <a href="/services" class="text-sm font-semibold text-blue-700 hover:underline">← All services</a>
     <div class="mt-5 grid gap-10 lg:grid-cols-[1fr_.55fr]">
       <div>
-        <div class="grid h-16 w-16 place-items-center rounded-2xl bg-mint text-4xl">{service.icon}</div>
-        <h1 class="mt-5 text-[clamp(2.4rem,5vw,4rem)] font-bold">{service.name}</h1>
-        <p class="mt-5 max-w-2xl text-lg leading-8 text-slate-600">{service.summary}</p>
+        <div id="service-icon" class="grid h-16 w-16 place-items-center rounded-2xl bg-mint text-4xl">{service.icon}</div>
+        <h1 id="service-name" class="mt-5 text-[clamp(2.4rem,5vw,4rem)] font-bold">{service.name}</h1>
+        <p id="service-summary" class="mt-5 max-w-2xl text-lg leading-8 text-slate-600">{service.summary}</p>
         <h2 class="mt-10 text-2xl font-bold">What may be included</h2>
-        <ul class="mt-4 space-y-3">{service.includes.map((item) => <li class="flex gap-3"><span class="text-green-700">✓</span>{item}</li>)}</ul>
+        <ul id="service-includes" class="mt-4 space-y-3">{service.includes.map((item) => <li class="flex gap-3"><span class="text-green-700">✓</span>{item}</li>)}</ul>
       </div>
       <aside class="h-fit rounded-[18px] border border-slate-200 bg-mint p-6">
         <h2 class="text-xl font-bold">Request this service</h2>
@@ -33,4 +33,28 @@ const { service } = Astro.props;
     </div>
   </main>
   <Footer />
+
+  <script>
+    import { escapeHtml, fetchCmsCollection } from '../../lib/publicContent';
+    import type { CmsServiceItem } from '../../data/siteDefaults';
+
+    const main = document.querySelector('[data-service-slug]') as HTMLElement | null;
+    const slug = main?.dataset.serviceSlug;
+    if (slug) {
+      void fetchCmsCollection<CmsServiceItem>('services').then((items) => {
+        const match = items.find((s) => s.slug === slug);
+        if (!match) return;
+        const iconEl = document.querySelector('#service-icon');
+        const nameEl = document.querySelector('#service-name');
+        const summaryEl = document.querySelector('#service-summary');
+        const includesEl = document.querySelector('#service-includes');
+        if (iconEl && match.icon) iconEl.textContent = match.icon;
+        if (nameEl && match.name) nameEl.textContent = match.name;
+        if (summaryEl && match.summary) summaryEl.textContent = match.summary;
+        if (includesEl && Array.isArray(match.includes) && match.includes.length) {
+          includesEl.innerHTML = match.includes.map((pt) => `<li class="flex gap-3"><span class="text-green-700">✓</span>${escapeHtml(pt)}</li>`).join('');
+        }
+      });
+    }
+  </script>
 </BaseLayout>

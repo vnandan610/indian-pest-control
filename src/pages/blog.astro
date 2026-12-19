@@ -2,24 +2,7 @@
 import BaseLayout from '@layouts/BaseLayout.astro';
 import Header from '@components/Header.astro';
 import Footer from '@components/Footer.astro';
-
-const posts = [
-  {
-    title: '5 signs of termites before visible damage shows',
-    tag: 'Termites',
-    excerpt: 'Mud tubes along skirting boards, hollow-sounding woodwork, and discarded wings near windows are early warnings worth inspecting promptly.'
-  },
-  {
-    title: 'Monsoon pest checklist for Delhi NCR homes',
-    tag: 'Seasonal',
-    excerpt: 'High humidity brings drain flies, cockroaches, mosquitoes, and silverfish indoors. Check trap seals, standing trays, and kitchen gaps.'
-  },
-  {
-    title: 'Why spraying alone never solves rodent problems',
-    tag: 'Rodents',
-    excerpt: 'Effective rat and mice control pairs structural entry-point proofing and sanitation with targeted bait stations and follow-up monitoring.'
-  }
-];
+import { defaultBlogPosts } from '@data/siteDefaults';
 ---
 <BaseLayout title="Pest Control Advice | Indian Pest Control" description="Practical pest prevention and treatment advice for Delhi NCR homes and businesses.">
   <Header />
@@ -33,46 +16,89 @@ const posts = [
     </div>
 
     <div id="blog-grid" class="mt-10 grid gap-5 md:grid-cols-3">
-      {posts.map((post) => (
+      {defaultBlogPosts.map((post, idx) => (
         <article class="flex flex-col rounded-[14px] border border-slate-200 p-6">
           <span class="w-fit rounded-full bg-mint px-3 py-1 text-xs font-semibold text-green-700">{post.tag}</span>
           <h2 class="mt-4 text-xl font-bold">{post.title}</h2>
           <p class="mt-3 flex-1 text-sm leading-6 text-slate-600">{post.excerpt}</p>
-          <a href="/quote" class="mt-4 text-sm font-semibold text-blue-700 hover:underline">Ask an expert / Get quote →</a>
+          <div class="mt-4 flex items-center justify-between gap-2 border-t border-slate-100 pt-3 text-sm font-semibold">
+            <button type="button" class="read-post text-blue-700 hover:underline" data-post-index={idx}>Read article →</button>
+            <a href="/quote" class="text-green-700 hover:underline">Get quote</a>
+          </div>
         </article>
       ))}
+    </div>
+
+    <div id="blog-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 p-4" role="dialog" aria-modal="true" aria-labelledby="blog-modal-title">
+      <article class="max-h-[85vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl">
+        <div class="flex items-start justify-between gap-3">
+          <span id="blog-modal-tag" class="rounded-full bg-mint px-3 py-1 text-xs font-semibold text-green-700"></span>
+          <button id="close-blog-modal" type="button" class="rounded-lg px-2.5 py-1 text-xl text-slate-500 hover:bg-slate-100" aria-label="Close">×</button>
+        </div>
+        <h2 id="blog-modal-title" class="mt-4 text-2xl font-bold text-ink"></h2>
+        <p id="blog-modal-body" class="mt-4 whitespace-pre-line text-sm leading-7 text-slate-700"></p>
+        <div class="mt-6 border-t border-slate-200 pt-4">
+          <a href="/quote" class="inline-flex rounded-full bg-green-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-green-900">Request a quote for your property</a>
+        </div>
+      </article>
     </div>
   </main>
   <Footer />
 
   <script>
-    import { collection, getDocs } from 'firebase/firestore';
-    import { getFirebaseFirestore, isFirebaseConfigured, isEmulatorEnabled } from '../lib/firebase';
+    import { defaultBlogPosts, type BlogItem } from '../data/siteDefaults';
+    import { escapeHtml, fetchCmsCollection } from '../lib/publicContent';
 
-    async function loadPublishedPosts() {
-      if (!isFirebaseConfigured() || isEmulatorEnabled()) return;
-      try {
-        const db = getFirebaseFirestore();
-        const snap = await getDocs(collection(db, 'content', 'blog', 'items'));
-        const published = snap.docs
-          .map((d) => d.data() as { title?: string; tag?: string; excerpt?: string; body?: string; published?: boolean })
-          .filter((item) => item.published === true && item.title);
-        if (!published.length) return;
-        const grid = document.querySelector('#blog-grid');
-        if (!grid) return;
-        const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[c]!));
-        grid.innerHTML = published.map((post) => `
-          <article class="flex flex-col rounded-[14px] border border-slate-200 p-6">
-            <span class="w-fit rounded-full bg-mint px-3 py-1 text-xs font-semibold text-green-700">${esc(post.tag || 'Advice')}</span>
-            <h2 class="mt-4 text-xl font-bold">${esc(post.title)}</h2>
-            <p class="mt-3 flex-1 text-sm leading-6 text-slate-600">${esc(post.excerpt || post.body || '')}</p>
-            <a href="/quote" class="mt-4 text-sm font-semibold text-blue-700 hover:underline">Ask an expert / Get quote →</a>
-          </article>
-        `).join('');
-      } catch {
-        // Keep static fallback content if offline or unseeded
-      }
+    let currentPosts: BlogItem[] = [...defaultBlogPosts];
+    const modal = document.querySelector('#blog-modal') as HTMLElement;
+    const modalTag = document.querySelector('#blog-modal-tag') as HTMLElement;
+    const modalTitle = document.querySelector('#blog-modal-title') as HTMLElement;
+    const modalBody = document.querySelector('#blog-modal-body') as HTMLElement;
+
+    function openPost(index: number) {
+      const post = currentPosts[index];
+      if (!post) return;
+      modalTag.textContent = post.tag || 'Pest Advice';
+      modalTitle.textContent = post.title;
+      modalBody.textContent = post.body || post.excerpt || '';
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
     }
-    void loadPublishedPosts();
+
+    function closeModal() {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function bindReadButtons() {
+      document.querySelectorAll('.read-post').forEach((btn) => {
+        btn.addEventListener('click', () => openPost(Number((btn as HTMLElement).dataset.postIndex)));
+      });
+    }
+
+    document.querySelector('#close-blog-modal')?.addEventListener('click', closeModal);
+    modal?.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeModal(); });
+
+    bindReadButtons();
+
+    void fetchCmsCollection<BlogItem>('blog').then((items) => {
+      const published = items.filter((p) => p.published === true && p.title);
+      const grid = document.querySelector('#blog-grid');
+      if (!grid || !published.length) return;
+      currentPosts = published;
+      grid.innerHTML = published.map((post, idx) => `
+        <article class="flex flex-col rounded-[14px] border border-slate-200 p-6">
+          <span class="w-fit rounded-full bg-mint px-3 py-1 text-xs font-semibold text-green-700">${escapeHtml(post.tag || 'Advice')}</span>
+          <h2 class="mt-4 text-xl font-bold">${escapeHtml(post.title)}</h2>
+          <p class="mt-3 flex-1 text-sm leading-6 text-slate-600">${escapeHtml(post.excerpt || post.body || '')}</p>
+          <div class="mt-4 flex items-center justify-between gap-2 border-t border-slate-100 pt-3 text-sm font-semibold">
+            <button type="button" class="read-post text-blue-700 hover:underline" data-post-index="${idx}">Read article →</button>
+            <a href="/quote" class="text-green-700 hover:underline">Get quote</a>
+          </div>
+        </article>
+      `).join('');
+      bindReadButtons();
+    });
   </script>
 </BaseLayout>

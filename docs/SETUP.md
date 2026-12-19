@@ -68,6 +68,14 @@ When prompted, paste the Resend API key directly into the terminal. Do not put i
 
 Set the sender email separately. Copy `functions/.env.example` to `functions/.env`, then edit `EMAIL_FROM` to a sender address verified with Resend. The local `.env` file is ignored by Git.
 
+To test sending **real emails** locally in the Firebase Emulator, create `functions/.secret.local` (also ignored by Git) with:
+
+```env
+RESEND_API_KEY=re_your_api_key_here
+```
+
+And if you haven't verified your own domain on Resend yet, set `EMAIL_FROM=Indian Pest Control <onboarding@resend.dev>` in `functions/.env` for testing (Resend's sandbox lets you send test emails to your own Resend account email). Without `RESEND_API_KEY`, the emulator simulates email delivery so you can still test the workflow.
+
 Deploy the function after setting these values:
 
 ```powershell

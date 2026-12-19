@@ -54,8 +54,12 @@ const structuredData = {
     <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
     <script>
       import { initializeFirebaseAnalytics } from '../lib/firebase';
+      import { syncGlobalSiteAndContact } from '../lib/publicContent';
 
       void initializeFirebaseAnalytics();
+      if (!window.location.pathname.startsWith('/admin')) {
+        void syncGlobalSiteAndContact();
+      }
     </script>
   </head>
   <body class="min-h-screen bg-white text-ink antialiased">
