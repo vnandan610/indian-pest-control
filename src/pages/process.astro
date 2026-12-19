@@ -1,5 +1,46 @@
 ---
-import BaseLayout from '@layouts/BaseLayout.astro'; import Header from '@components/Header.astro'; import Footer from '@components/Footer.astro';
-const steps=['Request','Inspect','Quote','Treat','Follow up']; const details=['Call or send an inspection request.','A technician identifies pests and entry points.','Receive a clear scope and written pricing.','Targeted application with preparation guidance.','Report, warranty and scheduled re-checks.'];
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Header from '@components/Header.astro';
+import Footer from '@components/Footer.astro';
+import PageHero from '@components/PageHero.astro';
+import Icon from '@components/Icon.astro';
+import CtaBand from '@components/CtaBand.astro';
+
+const steps = [
+  ['phone', 'Request', 'Call, WhatsApp or send an inspection request online. We confirm a convenient slot.'],
+  ['search', 'Inspect', 'A technician identifies the pests, activity level, nesting zones and entry points.'],
+  ['file', 'Quote', 'You receive a clear scope and written pricing before any work begins.'],
+  ['shield-check', 'Treat', 'Targeted application, with preparation and re-entry guidance explained on site.'],
+  ['refresh', 'Follow up', 'Service report, warranty terms and scheduled re-checks to keep pests away.']
+];
 ---
-<BaseLayout title="Treatment Process | Indian Pest Control" description="See how Indian Pest Control diagnoses, treats and follows up on pest issues across Delhi NCR."><Header /><main id="main-content" class="mx-auto max-w-[1180px] px-[22px] py-16 md:py-20"><h1 class="text-[clamp(2.4rem,5vw,4rem)] font-bold">How treatment works.</h1><ol class="mt-10 grid gap-4 md:grid-cols-5">{steps.map((title,i)=><li class="rounded-[14px] border border-slate-200 p-5"><span class="grid h-10 w-10 place-items-center rounded-full bg-green-700 font-serif text-white">{i+1}</span><h2 class="mt-4 text-lg">{title}</h2><p class="mt-2 text-sm text-slate-600">{details[i]}</p></li>)}</ol></main><Footer /></BaseLayout>
+<BaseLayout title="Treatment Process | Indian Pest Control" description="See how Indian Pest Control diagnoses, treats and follows up on pest issues across Delhi NCR.">
+  <Header />
+  <main id="main-content">
+    <PageHero
+      eyebrow="Our process"
+      title="How treatment works, step by step."
+      lead="A transparent, inspection-led process — so you know exactly what will happen, when, and why."
+      crumbs={[['Process', '/process']]}
+    />
+    <section class="section bg-white">
+      <div class="container-site">
+        <ol class="relative grid gap-6 lg:grid-cols-5 lg:gap-5">
+          <span class="absolute left-0 right-0 top-7 hidden h-px bg-gradient-to-r from-green-700/0 via-green-700/30 to-green-700/0 lg:block" aria-hidden="true"></span>
+          {steps.map(([icon, title, text], i) => (
+            <li class="relative flex gap-5 lg:block">
+              <div class="relative z-10 grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-green-700 text-white shadow-glow ring-8 ring-white"><Icon name={icon} size={24} /></div>
+              <div class="lg:mt-6">
+                <p class="text-xs font-semibold uppercase tracking-[0.14em] text-green-700">Step {i + 1}</p>
+                <h2 class="mt-1.5 text-xl font-bold text-ink">{title}</h2>
+                <p class="mt-2 text-[15px] leading-7 text-slate-600">{text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+    <CtaBand title="Start with a free inspection." />
+  </main>
+  <Footer />
+</BaseLayout>

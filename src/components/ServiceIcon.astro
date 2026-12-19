@@ -1,0 +1,19 @@
+---
+import Icon from './Icon.astro';
+
+interface Props { slug: string; class?: string; size?: number }
+
+const map: Record<string, string> = {
+  'cockroach-control': 'cockroach',
+  'rodent-control': 'rodent',
+  'termite-control': 'termite',
+  'bedbug-control': 'bed',
+  'mosquito-control': 'mosquito',
+  fumigation: 'fumigation',
+  'wood-borer-control': 'wood',
+  'general-pest-control': 'shield-check'
+};
+
+const { slug, class: className, size = 24 } = Astro.props;
+---
+<Icon name={map[slug] ?? 'shield-check'} class={className} size={size} />

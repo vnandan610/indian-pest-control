@@ -2,6 +2,9 @@
 import BaseLayout from '@layouts/BaseLayout.astro';
 import Header from '@components/Header.astro';
 import Footer from '@components/Footer.astro';
+import Icon from '@components/Icon.astro';
+import ServiceIcon from '@components/ServiceIcon.astro';
+import CtaBand from '@components/CtaBand.astro';
 import { services } from '@data/services';
 
 export function getStaticPaths() {
@@ -9,28 +12,112 @@ export function getStaticPaths() {
 }
 
 const { service } = Astro.props;
+const phone = import.meta.env.PUBLIC_PHONE;
+const callHref = phone ? `tel:${phone.replace(/[^+\d]/g, '')}` : '/contact';
+const related = services.filter((s) => s.slug !== service.slug).slice(0, 3);
+const steps = [
+  ['Inspect', 'We confirm the species, activity level and where it is coming from.'],
+  ['Treat', 'Targeted application with clear preparation and re-entry guidance.'],
+  ['Follow up', 'Written report, warranty terms and scheduled re-checks.']
+];
 ---
 <BaseLayout title={`${service.name} in Delhi NCR | Indian Pest Control`} description={service.summary}>
   <Header />
-  <main id="main-content" class="mx-auto max-w-[1180px] px-[22px] py-16 md:py-20">
-    <a href="/services" class="text-sm font-semibold text-blue-700 hover:underline">← All services</a>
-    <div class="mt-5 grid gap-10 lg:grid-cols-[1fr_.55fr]">
-      <div>
-        <div class="grid h-16 w-16 place-items-center rounded-2xl bg-mint text-4xl">{service.icon}</div>
-        <h1 class="mt-5 text-[clamp(2.4rem,5vw,4rem)] font-bold">{service.name}</h1>
-        <p class="mt-5 max-w-2xl text-lg leading-8 text-slate-600">{service.summary}</p>
-        <h2 class="mt-10 text-2xl font-bold">What may be included</h2>
-        <ul class="mt-4 space-y-3">{service.includes.map((item) => <li class="flex gap-3"><span class="text-green-700">✓</span>{item}</li>)}</ul>
-      </div>
-      <aside class="h-fit rounded-[18px] border border-slate-200 bg-mint p-6">
-        <h2 class="text-xl font-bold">Request this service</h2>
-        <p class="mt-3 text-sm leading-6 text-slate-600">Tell us about the property and pest activity to receive an indicative estimate and a written quote.</p>
-        <div class="mt-5 grid gap-2.5">
-          <a href={`/quote?service=${service.slug}`} class="rounded-full bg-green-700 px-5 py-3 text-center font-semibold text-white transition hover:bg-green-900">Request a quote</a>
-          <a href={`/contact?service=${service.slug}&intent=inspection`} class="rounded-full border border-blue-700 bg-white px-5 py-3 text-center font-semibold text-blue-700 transition hover:bg-blue-700 hover:text-white">Book an inspection</a>
+  <main id="main-content">
+    <section class="relative overflow-hidden border-b border-slate-200/70 bg-sand">
+      <div class="bg-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_70%_90%_at_70%_0%,#000_30%,transparent_75%)]" aria-hidden="true"></div>
+      <div class="pointer-events-none absolute -right-32 -top-40 h-[420px] w-[420px] rounded-full bg-sky blur-3xl" aria-hidden="true"></div>
+      <div class="container-site relative pb-16 pt-10 md:pb-20 md:pt-14">
+        <nav aria-label="Breadcrumb" class="mb-10 text-sm text-slate-500">
+          <ol class="flex flex-wrap items-center gap-2">
+            <li><a class="transition hover:text-green-700" href="/">Home</a></li>
+            <li aria-hidden="true" class="text-slate-300">/</li>
+            <li><a class="transition hover:text-green-700" href="/services">Services</a></li>
+            <li aria-hidden="true" class="text-slate-300">/</li>
+            <li aria-current="page" class="font-medium text-ink">{service.name}</li>
+          </ol>
+        </nav>
+        <div class="grid gap-10 lg:grid-cols-[1fr_380px] lg:items-start">
+          <div>
+            <div class="icon-tile h-16 w-16 rounded-2xl bg-white shadow-soft"><ServiceIcon slug={service.slug} size={32} /></div>
+            <h1 class="h-page mt-6">{service.name} <span class="text-green-700">in Delhi NCR</span></h1>
+            <p class="lead mt-5 max-w-2xl">{service.summary}</p>
+            <ul class="mt-8 flex flex-wrap gap-2.5">
+              {['Free inspection', 'Written warranty', 'Trained technicians'].map((t) => (
+                <li class="chip"><Icon name="check-circle" size={16} class="text-green-700" /> {t}</li>
+              ))}
+            </ul>
+          </div>
+
+          <aside class="card overflow-hidden p-0 shadow-lift lg:sticky lg:top-28">
+            <div class="bg-gradient-to-br from-green-900 to-green-800 px-6 py-5 text-white">
+              <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-green-100/70">Get started</p>
+              <h2 class="mt-1 text-xl font-bold text-white">Request this service</h2>
+            </div>
+            <div class="p-6">
+              <p class="text-sm leading-6 text-slate-600">Share your property details to receive an indicative estimate and a confirmed written quote.</p>
+              <div class="mt-5 grid gap-3">
+                <a href={`/quote?service=${service.slug}`} class="btn btn-primary w-full">Request a quote <Icon name="arrow" size={18} /></a>
+                <a href={`/contact?service=${service.slug}&intent=inspection`} class="btn btn-secondary w-full"><Icon name="calendar" size={18} /> Book an inspection</a>
+              </div>
+              <a href={callHref} class="mt-5 flex items-center gap-3 rounded-xl border border-slate-200 p-3.5 transition hover:border-green-700/40 hover:bg-mint/40">
+                <span class="grid h-10 w-10 place-items-center rounded-full bg-mint text-green-700"><Icon name="phone" size={18} /></span>
+                <span class="text-sm leading-tight"><span class="block text-slate-500">Prefer to talk?</span><strong class="font-semibold text-ink">{phone || 'Contact our team'}</strong></span>
+              </a>
+            </div>
+          </aside>
         </div>
-      </aside>
-    </div>
+      </div>
+    </section>
+
+    <section class="section bg-white">
+      <div class="container-site grid gap-14 lg:grid-cols-2">
+        <div>
+          <p class="eyebrow">What's included</p>
+          <h2 class="h-section mt-4">A complete, documented treatment.</h2>
+          <ul class="mt-8 grid gap-3 sm:grid-cols-2">
+            {service.includes.map((item) => (
+              <li class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 text-[15px] font-medium text-ink">
+                <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-mint text-green-700"><Icon name="check" size={16} strokeWidth={2.5} /></span>
+                {item}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <p class="eyebrow">How it works</p>
+          <h2 class="h-section mt-4">Three clear steps.</h2>
+          <ol class="mt-8 space-y-0">
+            {steps.map(([title, text], i) => (
+              <li class="relative flex gap-5 pb-8 last:pb-0">
+                {i < steps.length - 1 && <span class="absolute left-[21px] top-12 h-[calc(100%-3rem)] w-px bg-slate-200" aria-hidden="true"></span>}
+                <span class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-green-700 font-serif text-lg font-bold text-white">{i + 1}</span>
+                <div class="pt-1.5"><h3 class="text-lg font-bold text-ink">{title}</h3><p class="mt-1 text-[15px] leading-7 text-slate-600">{text}</p></div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-sm bg-sand">
+      <div class="container-site">
+        <div class="flex items-end justify-between gap-4">
+          <h2 class="text-2xl font-bold text-ink md:text-3xl">Related services</h2>
+          <a href="/services" class="link-arrow">All services <Icon name="arrow" size={15} /></a>
+        </div>
+        <div class="mt-8 grid gap-5 md:grid-cols-3">
+          {related.map((s) => (
+            <a href={`/services/${s.slug}`} class="card card-hover group flex items-start gap-4 p-6">
+              <div class="icon-tile transition group-hover:bg-green-700 group-hover:text-white"><ServiceIcon slug={s.slug} /></div>
+              <div><h3 class="text-lg font-bold text-ink">{s.name}</h3><p class="mt-1 line-clamp-2 text-sm leading-6 text-slate-600">{s.summary}</p></div>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <CtaBand />
   </main>
   <Footer />
 </BaseLayout>

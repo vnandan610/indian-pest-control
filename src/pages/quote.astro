@@ -3,6 +3,8 @@ import BaseLayout from '@layouts/BaseLayout.astro';
 import Header from '@components/Header.astro';
 import Footer from '@components/Footer.astro';
 import EnquiryForm from '@components/EnquiryForm.astro';
+import PageHero from '@components/PageHero.astro';
+import Icon from '@components/Icon.astro';
 
 const phone = import.meta.env.PUBLIC_PHONE;
 const whatsapp = import.meta.env.PUBLIC_WHATSAPP;
@@ -17,64 +19,63 @@ const whatsappHref = whatsapp
 >
   <Header />
 
-  <main id="main-content" class="bg-slate-50/60">
-    <section class="border-b border-slate-200 bg-[radial-gradient(circle_at_85%_10%,#eaf2fa,transparent_36%),radial-gradient(circle_at_10%_100%,#eaf4ef,transparent_36%)] py-12 md:py-16">
-      <div class="mx-auto max-w-[1180px] px-[22px]">
-        <span class="inline-flex rounded-full border border-slate-200 bg-white px-4 py-1 text-xs font-semibold text-green-700">Transparent written quotes · Delhi NCR</span>
-        <h1 class="mt-4 max-w-3xl text-[clamp(2.2rem,5vw,3.6rem)] font-bold leading-[1.06] text-ink">Request a pest control quote.</h1>
-        <p class="mt-4 max-w-2xl text-lg text-slate-600">Select your service and approximate property size to see an indicative range right away, then submit your details for a confirmed written quotation.</p>
-        <div class="mt-6 flex flex-wrap gap-3 text-sm text-slate-700">
-          <span class="rounded-full bg-white px-3.5 py-1.5 shadow-sm ring-1 ring-slate-200">✓ Callback within 2 hours</span>
-          <span class="rounded-full bg-white px-3.5 py-1.5 shadow-sm ring-1 ring-slate-200">✓ Branded PDF quote with GST & warranty</span>
-          <span class="rounded-full bg-white px-3.5 py-1.5 shadow-sm ring-1 ring-slate-200">✓ No obligation</span>
-        </div>
-      </div>
-    </section>
+  <main id="main-content" class="bg-sand">
+    <PageHero
+      eyebrow="Free quote · Delhi NCR"
+      title="Request a pest control quote."
+      lead="Choose your service and approximate property size to see an indicative range instantly, then submit your details for a confirmed written quotation."
+      crumbs={[['Request a quote', '/quote']]}
+    >
+      <ul class="mt-8 flex flex-wrap gap-2.5">
+        {['Callback within 2 hours', 'PDF quote with GST & warranty', 'No obligation'].map((t) => (
+          <li class="chip"><Icon name="check-circle" size={16} class="text-green-700" /> {t}</li>
+        ))}
+      </ul>
+    </PageHero>
 
-    <section class="mx-auto grid max-w-[1180px] gap-8 px-[22px] py-12 lg:grid-cols-[1fr_360px]">
-      <div>
+    <section class="container-site grid gap-8 py-14 md:py-16 lg:grid-cols-[1fr_360px]">
+      <div class="min-w-0">
         <EnquiryForm
           defaultRequestType="quote"
           heading="Tell us about your property"
-          subtitle="Choose your service and property size to get an instant ballpark estimate and formal quote."
+          subtitle="Pick a service and property size for an instant ballpark estimate, then share your details for a formal quote."
           showEstimator={true}
         />
       </div>
 
-      <aside class="space-y-5 lg:sticky lg:top-24 lg:h-fit">
-        <div class="rounded-[20px] border border-slate-200 bg-white p-6 shadow-sm">
-          <h2 class="text-xl font-bold">How your quote works</h2>
-          <ol class="mt-4 space-y-4 text-sm">
-            <li class="flex gap-3">
-              <span class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-green-700 font-serif text-xs font-bold text-white">1</span>
-              <div><strong class="block text-ink">Share property details</strong><span class="text-slate-600">Pick the pest service, area in sq ft, and preferred callback slot.</span></div>
-            </li>
-            <li class="flex gap-3">
-              <span class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-green-700 font-serif text-xs font-bold text-white">2</span>
-              <div><strong class="block text-ink">Scope check</strong><span class="text-slate-600">Our technician reviews photos or arranges a quick inspection if needed.</span></div>
-            </li>
-            <li class="flex gap-3">
-              <span class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-green-700 font-serif text-xs font-bold text-white">3</span>
-              <div><strong class="block text-ink">Written PDF quote</strong><span class="text-slate-600">Receive itemized pricing, treatment steps, and warranty terms by email.</span></div>
-            </li>
+      <aside class="space-y-5 lg:sticky lg:top-28 lg:h-fit">
+        <div class="card p-6">
+          <h2 class="text-xl font-bold text-ink">How your quote works</h2>
+          <ol class="mt-5">
+            {[
+              ['Share property details', 'Pick the service, area in sq ft and a preferred callback slot.'],
+              ['Scope check', 'Our technician reviews photos or arranges a quick inspection if needed.'],
+              ['Written PDF quote', 'Itemised pricing, treatment steps and warranty terms by email.']
+            ].map(([title, text], i, arr) => (
+              <li class="relative flex gap-4 pb-6 last:pb-0">
+                {i < arr.length - 1 && <span class="absolute left-[15px] top-9 h-[calc(100%-2.25rem)] w-px bg-slate-200" aria-hidden="true"></span>}
+                <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-green-700 font-serif text-sm font-bold text-white">{i + 1}</span>
+                <div class="pt-1 text-sm"><strong class="block font-semibold text-ink">{title}</strong><span class="mt-0.5 block leading-6 text-slate-600">{text}</span></div>
+              </li>
+            ))}
           </ol>
         </div>
 
-        <div class="rounded-[20px] border border-slate-200 bg-mint p-6">
+        <div class="rounded-2xl border border-green-700/15 bg-mint p-6">
           <h2 class="text-lg font-bold text-green-950">What affects final pricing?</h2>
-          <ul class="mt-3 space-y-2 text-sm text-slate-700">
-            <li class="flex gap-2"><span class="text-green-700">•</span> Built-up area & layout (kitchen, balcony, store rooms)</li>
-            <li class="flex gap-2"><span class="text-green-700">•</span> Infestation level & pest species</li>
-            <li class="flex gap-2"><span class="text-green-700">•</span> Single visit vs quarterly/annual AMC warranty</li>
+          <ul class="mt-4 space-y-3 text-sm text-slate-700">
+            {['Built-up area & layout (kitchen, balcony, store rooms)', 'Infestation level & pest species', 'Single visit vs quarterly / annual AMC warranty'].map((t) => (
+              <li class="flex gap-2.5"><Icon name="check" size={16} strokeWidth={2.5} class="mt-0.5 shrink-0 text-green-700" /> {t}</li>
+            ))}
           </ul>
         </div>
 
-        <div class="rounded-[20px] border border-slate-200 bg-white p-6">
-          <h2 class="text-lg font-bold">Need urgent help?</h2>
-          <p class="mt-1.5 text-sm text-slate-600">Speak directly with our Delhi NCR desk (8 AM – 9 PM, Mon–Sun).</p>
-          <div class="mt-4 grid gap-2.5">
-            <a href={callHref} class="rounded-full border border-blue-700 px-4 py-2.5 text-center text-sm font-semibold text-blue-700 transition hover:bg-blue-700 hover:text-white">📞 Call {phone || 'our team'}</a>
-            <a href={whatsappHref} target={whatsapp ? '_blank' : undefined} rel="noopener" class="rounded-full bg-[#25d366] px-4 py-2.5 text-center text-sm font-semibold text-[#053b1a] transition hover:brightness-95">💬 Chat on WhatsApp</a>
+        <div class="card p-6">
+          <h2 class="text-lg font-bold text-ink">Need urgent help?</h2>
+          <p class="mt-1.5 text-sm leading-6 text-slate-600">Speak directly with our Delhi NCR desk — 8 AM to 9 PM, Mon–Sun.</p>
+          <div class="mt-5 grid gap-2.5">
+            <a href={callHref} class="btn btn-secondary btn-sm w-full"><Icon name="phone" size={16} /> {phone ? `Call ${phone}` : 'Call our team'}</a>
+            <a href={whatsappHref} target={whatsapp ? '_blank' : undefined} rel="noopener" class="btn btn-whatsapp btn-sm w-full"><Icon name="whatsapp" size={16} /> Chat on WhatsApp</a>
           </div>
         </div>
       </aside>

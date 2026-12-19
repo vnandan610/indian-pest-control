@@ -17,173 +17,202 @@ const {
 
 const serviceOptions = services.map((s) => ({ slug: s.slug, name: s.name }));
 ---
-<section class="rounded-[22px] border border-slate-200 bg-white p-5 shadow-sm md:p-8" aria-labelledby="enquiry-heading" data-default-intent={defaultRequestType}>
-  <div class="flex flex-wrap items-start justify-between gap-4">
+<section class="card overflow-hidden" aria-labelledby="enquiry-heading" data-default-intent={defaultRequestType}>
+  <div class="flex flex-col gap-5 border-b border-slate-100 bg-gradient-to-b from-slate-50/80 to-white p-6 sm:flex-row sm:items-start sm:justify-between md:p-8">
     <div>
-      <h2 id="enquiry-heading" class="text-2xl font-bold text-ink">{heading}</h2>
-      <p class="mt-1.5 text-sm text-slate-600">{subtitle}</p>
+      <h2 id="enquiry-heading" class="text-2xl font-bold text-ink md:text-[1.75rem]">{heading}</h2>
+      <p class="mt-2 max-w-lg text-[15px] leading-6 text-slate-600">{subtitle}</p>
     </div>
 
-    <div class="inline-flex rounded-full border border-slate-200 bg-slate-50 p-1" role="group" aria-label="Request type">
-      <button type="button" class="intent-toggle rounded-full px-4 py-1.5 text-xs font-semibold transition" data-intent="quote">Request Quote</button>
-      <button type="button" class="intent-toggle rounded-full px-4 py-1.5 text-xs font-semibold transition" data-intent="inspection">Book Inspection</button>
+    <div class="inline-flex shrink-0 self-start rounded-full border border-slate-200 bg-white p-1 shadow-sm" role="group" aria-label="Request type">
+      <button type="button" class="intent-toggle rounded-full px-4 py-2 text-sm font-semibold transition" data-intent="quote">Request quote</button>
+      <button type="button" class="intent-toggle rounded-full px-4 py-2 text-sm font-semibold transition" data-intent="inspection">Book inspection</button>
     </div>
   </div>
 
-  <div id="enquiry-success" class="mt-6 hidden rounded-2xl border border-green-700/20 bg-mint p-6 text-center" role="status" aria-live="polite">
-    <div class="mx-auto grid h-12 w-12 place-items-center rounded-full bg-green-700 text-xl text-white">✓</div>
-    <h3 class="mt-3 text-2xl font-bold text-green-950">Request received!</h3>
+  <div id="enquiry-success" class="m-6 hidden rounded-2xl border border-green-700/20 bg-mint/60 px-6 py-10 text-center md:m-8" role="status" aria-live="polite">
+    <div class="mx-auto grid h-14 w-14 place-items-center rounded-full bg-green-700 text-white shadow-glow">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+    </div>
+    <h3 class="mt-5 text-2xl font-bold text-green-950">Request received</h3>
     <p class="mt-2 text-sm text-slate-700">Your reference number is</p>
-    <div class="mt-2 inline-flex items-center gap-2 rounded-full border border-green-700/25 bg-white px-4 py-1.5">
-      <strong id="success-reference" class="font-mono text-base text-green-900">IPC-00000000</strong>
-      <button id="copy-reference" type="button" class="rounded-full bg-mint px-2.5 py-0.5 text-xs font-semibold text-green-900 hover:bg-green-700 hover:text-white">Copy</button>
+    <div class="mt-3 inline-flex items-center gap-2 rounded-full border border-green-700/25 bg-white py-1.5 pl-5 pr-1.5 shadow-sm">
+      <strong id="success-reference" class="font-mono text-base tracking-wide text-green-900">IPC-00000000</strong>
+      <button id="copy-reference" type="button" class="rounded-full bg-mint px-3 py-1 text-xs font-semibold text-green-900 transition hover:bg-green-700 hover:text-white">Copy</button>
     </div>
-    <p id="success-summary" class="mx-auto mt-3 max-w-md text-sm text-slate-600"></p>
-    <button id="new-request-button" type="button" class="mt-5 rounded-full border border-green-700 bg-white px-5 py-2.5 text-sm font-semibold text-green-900 transition hover:bg-green-700 hover:text-white">Submit another request</button>
+    <p id="success-summary" class="mx-auto mt-4 max-w-md text-sm leading-6 text-slate-600"></p>
+    <button id="new-request-button" type="button" class="btn btn-secondary btn-sm mt-6">Submit another request</button>
   </div>
 
-  <form id="enquiry-form" class="mt-6" novalidate>
+  <form id="enquiry-form" class="p-6 md:p-8" novalidate>
     <input type="hidden" id="requestType" name="requestType" value={defaultRequestType} />
 
-    <div class="grid gap-4 md:grid-cols-2">
-      <div>
-        <label class="mb-1 block text-sm font-semibold" for="service">Service needed *</label>
-        <select class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5" id="service" name="service">
-          <option value="">Select service</option>
-          {serviceOptions.map((service) => (
-            <option value={service.name} data-slug={service.slug}>{service.name}</option>
-          ))}
-        </select>
-        <p class="mt-1 min-h-5 text-xs text-red-700" data-error="service"></p>
-      </div>
-
-      <div>
-        <label class="mb-1 block text-sm font-semibold" for="propertyType">Property type *</label>
-        <select class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5" id="propertyType" name="propertyType">
-          <option value="">Select property type</option>
-          {['Residential', 'Commercial', 'Industrial', 'Institutional'].map((type) => (
-            <option value={type}>{type}</option>
-          ))}
-        </select>
-        <p class="mt-1 min-h-5 text-xs text-red-700" data-error="propertyType"></p>
-      </div>
-
-      <div class="md:col-span-2">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <label class="mb-1 block text-sm font-semibold" for="areaSqFt">Approximate area in sq ft <span class="font-normal text-slate-500">(optional — helps estimate quote)</span></label>
-          <div class="mb-1 flex flex-wrap gap-1.5">
-            {[
-              ['Up to 1,000', '900'],
-              ['1,500 sq ft', '1500'],
-              ['3,000 sq ft', '3000'],
-              ['6,000+ sq ft', '6000']
-            ].map(([label, val]) => (
-              <button type="button" class="area-chip rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-medium text-slate-700 transition hover:border-green-700 hover:bg-mint hover:text-green-900" data-area={val}>{label}</button>
+    <fieldset>
+      <legend class="mb-5 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.14em] text-slate-500"><span class="grid h-6 w-6 place-items-center rounded-full bg-green-700 text-[11px] text-white">1</span> Service &amp; property</legend>
+      <div class="grid gap-x-5 gap-y-1 md:grid-cols-2">
+        <div>
+          <label class="field-label" for="service">Service needed <span class="text-red-600">*</span></label>
+          <select class="field" id="service" name="service">
+            <option value="">Select service</option>
+            {serviceOptions.map((service) => (
+              <option value={service.name} data-slug={service.slug}>{service.name}</option>
             ))}
-          </div>
+          </select>
+          <p class="field-error" data-error="service"></p>
         </div>
-        <input class="w-full rounded-lg border border-slate-300 px-3 py-2.5" id="areaSqFt" name="areaSqFt" type="number" min="1" max="1000000" placeholder="e.g. 1200" />
-        <p class="mt-1 min-h-5 text-xs text-red-700" data-error="areaSqFt"></p>
-      </div>
 
-      {showEstimator && (
-        <div id="estimate-banner" class="hidden rounded-xl border border-green-700/20 bg-mint/70 p-4 md:col-span-2" aria-live="polite">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <span class="text-xs font-semibold uppercase tracking-wide text-green-900">Indicative quote range</span>
-              <p id="estimate-range" class="mt-0.5 font-serif text-2xl font-bold text-green-950">INR 0 – INR 0</p>
+        <div>
+          <label class="field-label" for="propertyType">Property type <span class="text-red-600">*</span></label>
+          <select class="field" id="propertyType" name="propertyType">
+            <option value="">Select property type</option>
+            {['Residential', 'Commercial', 'Industrial', 'Institutional'].map((type) => (
+              <option value={type}>{type}</option>
+            ))}
+          </select>
+          <p class="field-error" data-error="propertyType"></p>
+        </div>
+
+        <div class="md:col-span-2">
+          <div class="flex flex-wrap items-end justify-between gap-x-3 gap-y-2">
+            <label class="field-label" for="areaSqFt">Approximate area <span class="field-hint">(sq ft, optional)</span></label>
+            <div class="mb-1.5 flex flex-wrap gap-1.5">
+              {[
+                ['≤ 1,000', '900'],
+                ['1,500', '1500'],
+                ['3,000', '3000'],
+                ['6,000+', '6000']
+              ].map(([label, val]) => (
+                <button type="button" class="area-chip pill-option" data-area={val}>{label}</button>
+              ))}
             </div>
-            <span id="estimate-basis" class="rounded-full bg-white px-3 py-1 text-xs font-semibold text-green-900"></span>
           </div>
-          <p id="estimate-note" class="mt-1.5 text-xs text-slate-700"></p>
-          <p class="mt-1 text-[11px] text-slate-500">Ballpark estimate only. Final written quotation is confirmed after reviewing infestation scope.</p>
+          <input class="field" id="areaSqFt" name="areaSqFt" type="number" min="1" max="1000000" placeholder="e.g. 1200" />
+          <p class="field-error" data-error="areaSqFt"></p>
         </div>
-      )}
 
-      <div>
-        <label class="mb-1 block text-sm font-semibold" for="name">Full name *</label>
-        <input class="w-full rounded-lg border border-slate-300 px-3 py-2.5" id="name" name="name" autocomplete="name" placeholder="e.g. Aarav Sharma" />
-        <p class="mt-1 min-h-5 text-xs text-red-700" data-error="name"></p>
-      </div>
-
-      <div>
-        <label class="mb-1 block text-sm font-semibold" for="phone">Mobile number *</label>
-        <input class="w-full rounded-lg border border-slate-300 px-3 py-2.5" id="phone" name="phone" inputmode="tel" maxlength="15" autocomplete="tel" placeholder="10-digit mobile (e.g. 9810012345)" />
-        <p class="mt-1 min-h-5 text-xs text-red-700" data-error="phone"></p>
-      </div>
-
-      <div>
-        <label class="mb-1 block text-sm font-semibold" for="email">Email <span id="email-hint" class="font-normal text-slate-500">(recommended for PDF quote)</span></label>
-        <input class="w-full rounded-lg border border-slate-300 px-3 py-2.5" id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" />
-        <p class="mt-1 min-h-5 text-xs text-red-700" data-error="email"></p>
-      </div>
-
-      <div>
-        <label class="mb-1 block text-sm font-semibold" for="city">City *</label>
-        <select class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5" id="city" name="city">
-          <option value="">Select city</option>
-          {['Delhi', 'Gurugram', 'Noida', 'Greater Noida', 'Ghaziabad', 'Faridabad'].map((city) => (
-            <option value={city}>{city}</option>
-          ))}
-        </select>
-        <p class="mt-1 min-h-5 text-xs text-red-700" data-error="city"></p>
-      </div>
-
-      <div class="md:col-span-2">
-        <label class="mb-1 block text-sm font-semibold" for="address">Property address *</label>
-        <input class="w-full rounded-lg border border-slate-300 px-3 py-2.5" id="address" name="address" autocomplete="street-address" placeholder="House / Flat / Plot no., Sector / Locality" />
-        <p class="mt-1 min-h-5 text-xs text-red-700" data-error="address"></p>
-      </div>
-
-      <div>
-        <div class="flex items-center justify-between gap-2">
-          <label class="mb-1 block text-sm font-semibold" for="preferredDate">Preferred date *</label>
-          <div class="mb-1 flex gap-1.5">
-            <button type="button" class="date-chip rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-medium text-slate-700 hover:border-green-700 hover:bg-mint" data-offset="0">Today</button>
-            <button type="button" class="date-chip rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-medium text-slate-700 hover:border-green-700 hover:bg-mint" data-offset="1">Tomorrow</button>
+        {showEstimator && (
+          <div id="estimate-banner" class="mb-4 hidden overflow-hidden rounded-2xl border border-green-700/20 bg-gradient-to-br from-mint to-white md:col-span-2" aria-live="polite">
+            <div class="flex flex-wrap items-center justify-between gap-3 p-5">
+              <div>
+                <span class="text-xs font-semibold uppercase tracking-[0.14em] text-green-800">Indicative price range</span>
+                <p id="estimate-range" class="mt-1 font-serif text-[1.75rem] font-bold leading-tight text-green-950">INR 0 – INR 0</p>
+              </div>
+              <span id="estimate-basis" class="rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-green-900 ring-1 ring-green-700/15"></span>
+            </div>
+            <div class="border-t border-green-700/10 bg-white/60 px-5 py-3">
+              <p id="estimate-note" class="text-xs leading-5 text-slate-700"></p>
+              <p class="mt-1 text-[11px] text-slate-500">Ballpark estimate only. Your written quotation is confirmed after reviewing the infestation scope.</p>
+            </div>
           </div>
+        )}
+      </div>
+    </fieldset>
+
+    <fieldset class="mt-6 border-t border-slate-100 pt-7">
+      <legend class="sr-only">Your details</legend>
+      <p class="mb-5 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.14em] text-slate-500" aria-hidden="true"><span class="grid h-6 w-6 place-items-center rounded-full bg-green-700 text-[11px] text-white">2</span> Your details</p>
+      <div class="grid gap-x-5 gap-y-1 md:grid-cols-2">
+        <div>
+          <label class="field-label" for="name">Full name <span class="text-red-600">*</span></label>
+          <input class="field" id="name" name="name" autocomplete="name" placeholder="e.g. Aarav Sharma" />
+          <p class="field-error" data-error="name"></p>
         </div>
-        <input class="w-full rounded-lg border border-slate-300 px-3 py-2.5" id="preferredDate" name="preferredDate" type="date" />
-        <p class="mt-1 min-h-5 text-xs text-red-700" data-error="preferredDate"></p>
-      </div>
 
-      <div>
-        <label class="mb-1 block text-sm font-semibold" for="preferredTime">Preferred time slot *</label>
-        <select class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5" id="preferredTime" name="preferredTime">
-          <option value="">Select time</option>
-          {['8:00 AM – 10:00 AM', '10:00 AM – 12:00 PM', '12:00 PM – 3:00 PM', '3:00 PM – 6:00 PM'].map((time) => (
-            <option value={time}>{time}</option>
-          ))}
-        </select>
-        <p class="mt-1 min-h-5 text-xs text-red-700" data-error="preferredTime"></p>
-      </div>
-
-      <div class="md:col-span-2">
-        <label class="mb-1 block text-sm font-semibold" for="photo">Photo of pest activity <span class="font-normal text-slate-500">(optional, JPEG/PNG/WebP under 3 MB)</span></label>
-        <input class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm file:mr-3 file:rounded-full file:border-0 file:bg-mint file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-green-900" id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" />
-        <div id="photo-preview-wrap" class="mt-2 hidden items-center gap-3 rounded-lg border border-slate-200 bg-slate-50 p-2.5">
-          <img id="photo-preview" src="" alt="Selected pest photo preview" class="h-14 w-14 rounded-md object-cover" />
-          <div class="flex-1 text-xs text-slate-600" id="photo-status"></div>
-          <button id="remove-photo" type="button" class="rounded-full border border-slate-300 bg-white px-3 py-1 text-xs font-semibold text-slate-700 hover:bg-red-50 hover:text-red-700">Remove</button>
+        <div>
+          <label class="field-label" for="phone">Mobile number <span class="text-red-600">*</span></label>
+          <input class="field" id="phone" name="phone" inputmode="tel" maxlength="15" autocomplete="tel" placeholder="10-digit mobile number" />
+          <p class="field-error" data-error="phone"></p>
         </div>
-        <p id="photo-error" class="mt-1 min-h-5 text-xs text-red-700" data-error="photo"></p>
-      </div>
 
-      <div class="md:col-span-2">
-        <label class="mb-1 block text-sm font-semibold" for="notes">Problem details / notes</label>
-        <textarea class="w-full rounded-lg border border-slate-300 px-3 py-2.5" id="notes" name="notes" rows="3" placeholder="Tell us where you noticed pests, how long it has been going on, or any special instructions (kids/pets, timing)."></textarea>
-      </div>
+        <div>
+          <label class="field-label" for="email">Email <span id="email-hint" class="field-hint">(for your PDF quote)</span></label>
+          <input class="field" id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" />
+          <p class="field-error" data-error="email"></p>
+        </div>
 
-      <div class="hidden" aria-hidden="true">
-        <label for="website">Website</label>
-        <input id="website" name="website" tabindex="-1" autocomplete="off" />
+        <div>
+          <label class="field-label" for="city">City <span class="text-red-600">*</span></label>
+          <select class="field" id="city" name="city">
+            <option value="">Select city</option>
+            {['Delhi', 'Gurugram', 'Noida', 'Greater Noida', 'Ghaziabad', 'Faridabad'].map((city) => (
+              <option value={city}>{city}</option>
+            ))}
+          </select>
+          <p class="field-error" data-error="city"></p>
+        </div>
+
+        <div class="md:col-span-2">
+          <label class="field-label" for="address">Property address <span class="text-red-600">*</span></label>
+          <input class="field" id="address" name="address" autocomplete="street-address" placeholder="House / flat / plot no., sector / locality" />
+          <p class="field-error" data-error="address"></p>
+        </div>
       </div>
+    </fieldset>
+
+    <fieldset class="mt-6 border-t border-slate-100 pt-7">
+      <legend class="sr-only">Preferred schedule</legend>
+      <p class="mb-5 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.14em] text-slate-500" aria-hidden="true"><span class="grid h-6 w-6 place-items-center rounded-full bg-green-700 text-[11px] text-white">3</span> Preferred schedule</p>
+      <div class="grid gap-x-5 gap-y-1 md:grid-cols-2">
+        <div>
+          <div class="flex items-end justify-between gap-2">
+            <label class="field-label" for="preferredDate">Preferred date <span class="text-red-600">*</span></label>
+            <div class="mb-1.5 flex gap-1.5">
+              <button type="button" class="date-chip pill-option" data-offset="0">Today</button>
+              <button type="button" class="date-chip pill-option" data-offset="1">Tomorrow</button>
+            </div>
+          </div>
+          <input class="field" id="preferredDate" name="preferredDate" type="date" />
+          <p class="field-error" data-error="preferredDate"></p>
+        </div>
+
+        <div>
+          <div class="flex items-end justify-between gap-2"><label class="field-label" for="preferredTime">Time slot <span class="text-red-600">*</span></label><span class="mb-1.5 h-[26px]" aria-hidden="true"></span></div>
+          <select class="field" id="preferredTime" name="preferredTime">
+            <option value="">Select time</option>
+            {['8:00 AM – 10:00 AM', '10:00 AM – 12:00 PM', '12:00 PM – 3:00 PM', '3:00 PM – 6:00 PM'].map((time) => (
+              <option value={time}>{time}</option>
+            ))}
+          </select>
+          <p class="field-error" data-error="preferredTime"></p>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset class="mt-6 border-t border-slate-100 pt-7">
+      <legend class="sr-only">Additional information</legend>
+      <p class="mb-5 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.14em] text-slate-500" aria-hidden="true"><span class="grid h-6 w-6 place-items-center rounded-full bg-green-700 text-[11px] text-white">4</span> Additional information <span class="font-medium normal-case tracking-normal text-slate-400">— optional</span></p>
+      <div class="grid gap-x-5 gap-y-1">
+        <div>
+          <label class="field-label" for="photo">Photo of pest activity <span class="field-hint">(JPEG, PNG or WebP, under 3 MB)</span></label>
+          <input class="field cursor-pointer py-2.5 text-sm text-slate-600 file:mr-4 file:cursor-pointer file:rounded-lg file:border-0 file:bg-mint file:px-4 file:py-2 file:text-sm file:font-semibold file:text-green-900 hover:file:bg-green-100" id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" />
+          <div id="photo-preview-wrap" class="mt-3 hidden items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
+            <img id="photo-preview" src="" alt="Selected pest photo preview" class="h-14 w-14 rounded-lg object-cover ring-1 ring-slate-200" />
+            <div class="flex-1 text-sm text-slate-600" id="photo-status"></div>
+            <button id="remove-photo" type="button" class="rounded-full border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-red-300 hover:bg-red-50 hover:text-red-700">Remove</button>
+          </div>
+          <p id="photo-error" class="field-error" data-error="photo"></p>
+        </div>
+
+        <div>
+          <label class="field-label" for="notes">Problem details / notes</label>
+          <textarea class="field resize-y" id="notes" name="notes" rows="4" placeholder="Where have you noticed pests, for how long, and any special instructions (children, pets, timing)?"></textarea>
+        </div>
+      </div>
+    </fieldset>
+
+    <div class="hidden" aria-hidden="true">
+      <label for="website">Website</label>
+      <input id="website" name="website" tabindex="-1" autocomplete="off" />
     </div>
 
-    <p id="form-status" class="mt-2 min-h-6 text-sm" role="status" aria-live="polite"></p>
-    <button id="submit-button" type="submit" class="mt-2 w-full rounded-full bg-green-700 px-6 py-3.5 font-semibold text-white shadow-lg shadow-green-700/15 transition hover:bg-green-900 disabled:cursor-not-allowed disabled:opacity-60">
+    <p id="form-status" class="mt-4 min-h-6 text-sm" role="status" aria-live="polite"></p>
+    <button id="submit-button" type="submit" class="btn btn-primary mt-2 w-full py-4 text-base hover:translate-y-0">
       {defaultRequestType === 'quote' ? 'Request my quote' : 'Book free inspection'}
     </button>
+    <p class="mt-4 flex items-center justify-center gap-2 text-center text-xs text-slate-500">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      Your details are only used to respond to this request. No spam, no obligation.
+    </p>
   </form>
 </section>
 
@@ -260,6 +289,12 @@ const serviceOptions = services.map((s) => ({ slug: s.slug, name: s.name }));
   if (cityParam && citySelect) {
     const matchedCity = Array.from(citySelect.options).find((opt) => opt.value.toLowerCase() === cityParam.trim().toLowerCase());
     if (matchedCity) citySelect.value = matchedCity.value;
+  }
+
+  const propertyParam = params.get('propertyType');
+  if (propertyParam && propertyTypeSelect) {
+    const matchedType = Array.from(propertyTypeSelect.options).find((opt) => opt.value.toLowerCase() === propertyParam.trim().toLowerCase());
+    if (matchedType) propertyTypeSelect.value = matchedType.value;
   }
 
   const areaParam = params.get('area');
@@ -425,7 +460,7 @@ const serviceOptions = services.map((s) => ({ slug: s.slug, name: s.name }));
     if (!result.valid) {
       applyFieldErrors(result.errors);
       status.textContent = 'Please correct the highlighted fields above.';
-      status.className = 'mt-2 min-h-6 text-sm text-red-700';
+      status.className = 'mt-4 min-h-6 text-sm text-red-700';
       const firstInvalid = form.querySelector('[aria-invalid="true"]') as HTMLElement | null;
       firstInvalid?.focus();
       return;
@@ -434,7 +469,7 @@ const serviceOptions = services.map((s) => ({ slug: s.slug, name: s.name }));
     submitButton.disabled = true;
     submitButton.textContent = 'Submitting request…';
     status.textContent = '';
-    status.className = 'mt-2 min-h-6 text-sm text-slate-600';
+    status.className = 'mt-4 min-h-6 text-sm text-slate-600';
 
     try {
       const response = await submitEnquiry(payload);
@@ -455,7 +490,7 @@ const serviceOptions = services.map((s) => ({ slug: s.slug, name: s.name }));
       if (serverFieldErrors && typeof serverFieldErrors === 'object') {
         applyFieldErrors(serverFieldErrors);
       }
-      status.className = 'mt-2 min-h-6 text-sm text-red-700';
+      status.className = 'mt-4 min-h-6 text-sm text-red-700';
       status.textContent = formatFirebaseError(error, 'The request could not be submitted.');
     } finally {
       submitButton.disabled = false;

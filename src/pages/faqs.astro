@@ -1,5 +1,53 @@
 ---
-import BaseLayout from '@layouts/BaseLayout.astro'; import Header from '@components/Header.astro'; import Footer from '@components/Footer.astro';
-const faqs=[['Are treatments safe for children and pets?','Preparation and product placement are explained by the technician. Follow all re-entry and safety instructions provided for the specific treatment.'],['How long does a service take?','A typical apartment visit can take 60–90 minutes. Termite and fumigation work may require more time.'],['Do you provide a warranty?','Warranty scope and duration depend on the pest and treatment. Confirm written terms before work begins.'],['Which areas do you serve?','Delhi, Gurugram, Noida, Greater Noida, Ghaziabad and Faridabad.'],['Do I need to be present?','An authorised adult should be available for access and post-treatment instructions.']];
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Header from '@components/Header.astro';
+import Footer from '@components/Footer.astro';
+import PageHero from '@components/PageHero.astro';
+import Icon from '@components/Icon.astro';
+
+const faqs = [
+  ['Are treatments safe for children and pets?', 'Preparation and product placement are explained by the technician. Follow all re-entry and safety instructions provided for the specific treatment.'],
+  ['How long does a service take?', 'A typical apartment visit can take 60–90 minutes. Termite and fumigation work may require more time.'],
+  ['Do you provide a warranty?', 'Warranty scope and duration depend on the pest and treatment. Confirm written terms before work begins.'],
+  ['Which areas do you serve?', 'Delhi, Gurugram, Noida, Greater Noida, Ghaziabad and Faridabad.'],
+  ['Do I need to be present?', 'An authorised adult should be available for access and post-treatment instructions.']
+];
+const phone = import.meta.env.PUBLIC_PHONE;
+const callHref = phone ? `tel:${phone.replace(/[^+\d]/g, '')}` : '/contact';
 ---
-<BaseLayout title="Frequently Asked Questions | Indian Pest Control" description="Answers to common questions about pest control, safety, warranties and Delhi NCR service areas."><Header /><main id="main-content" class="mx-auto max-w-[780px] px-[22px] py-16 md:py-20"><h1 class="text-[clamp(2.4rem,5vw,4rem)] font-bold">Frequently asked questions.</h1><div class="mt-8 space-y-3">{faqs.map(([question,answer]) => <details class="rounded-xl border border-slate-200 p-5"><summary class="cursor-pointer font-semibold">{question}</summary><p class="mt-3 text-slate-600">{answer}</p></details>)}</div></main><Footer /></BaseLayout>
+<BaseLayout title="Frequently Asked Questions | Indian Pest Control" description="Answers to common questions about pest control, safety, warranties and Delhi NCR service areas.">
+  <Header />
+  <main id="main-content">
+    <PageHero
+      eyebrow="FAQs"
+      title="Frequently asked questions."
+      lead="Quick answers about safety, timing, warranties and the areas we cover."
+      crumbs={[['FAQs', '/faqs']]}
+    />
+    <section class="section bg-white">
+      <div class="container-site grid gap-12 lg:grid-cols-[1fr_340px]">
+        <div class="divide-y divide-slate-200 border-y border-slate-200">
+          {faqs.map(([question, answer], i) => (
+            <details class="group py-2" open={i === 0}>
+              <summary class="flex cursor-pointer items-center justify-between gap-6 rounded-lg py-4 text-lg font-semibold text-ink transition hover:text-green-800">
+                {question}
+                <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-slate-200 text-slate-500 transition group-open:rotate-45 group-open:border-green-700 group-open:bg-green-700 group-open:text-white"><Icon name="plus" size={18} /></span>
+              </summary>
+              <p class="max-w-2xl pb-5 pr-14 text-[15px] leading-7 text-slate-600">{answer}</p>
+            </details>
+          ))}
+        </div>
+        <aside class="card h-fit bg-sand p-7 lg:sticky lg:top-28">
+          <div class="icon-tile bg-white"><Icon name="users" size={22} /></div>
+          <h2 class="mt-5 text-xl font-bold text-ink">Still have a question?</h2>
+          <p class="mt-2 text-sm leading-6 text-slate-600">Our Delhi NCR desk is available Mon–Sun, 8 AM – 9 PM.</p>
+          <div class="mt-6 grid gap-3">
+            <a href={callHref} class="btn btn-primary btn-sm w-full"><Icon name="phone" size={16} /> {phone || 'Call our team'}</a>
+            <a href="/contact" class="btn btn-secondary btn-sm w-full">Send a message</a>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+  <Footer />
+</BaseLayout>

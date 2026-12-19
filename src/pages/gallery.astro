@@ -2,35 +2,48 @@
 import BaseLayout from '@layouts/BaseLayout.astro';
 import Header from '@components/Header.astro';
 import Footer from '@components/Footer.astro';
+import PageHero from '@components/PageHero.astro';
+import Icon from '@components/Icon.astro';
+import CtaBand from '@components/CtaBand.astro';
 
 const items = [
-  { title: 'Residential kitchen gel treatment', tag: 'Cockroach Control · Gurugram' },
-  { title: 'Commercial pantry & drain inspection', tag: 'Restaurant · New Delhi' },
-  { title: 'Industrial warehouse monitoring', tag: 'Rodent & Fumigation · Greater Noida' },
-  { title: 'Post-construction termite barrier', tag: 'Termite Control · Faridabad' },
-  { title: 'Food plant audit-ready service', tag: 'IPM Programme · Noida' },
-  { title: 'Housing society anti-larval drive', tag: 'Mosquito Control · Ghaziabad' }
+  { title: 'Residential kitchen gel treatment', service: 'Cockroach Control', place: 'Gurugram', icon: 'cockroach', tone: 'from-green-800 to-green-950' },
+  { title: 'Commercial pantry & drain inspection', service: 'Restaurant', place: 'New Delhi', icon: 'building', tone: 'from-blue-700 to-navy-900' },
+  { title: 'Industrial warehouse monitoring', service: 'Rodent & Fumigation', place: 'Greater Noida', icon: 'factory', tone: 'from-navy-800 to-navy-950' },
+  { title: 'Post-construction termite barrier', service: 'Termite Control', place: 'Faridabad', icon: 'termite', tone: 'from-green-700 to-blue-700' },
+  { title: 'Food plant audit-ready service', service: 'IPM Programme', place: 'Noida', icon: 'file', tone: 'from-green-900 to-navy-900' },
+  { title: 'Housing society anti-larval drive', service: 'Mosquito Control', place: 'Ghaziabad', icon: 'mosquito', tone: 'from-blue-700 to-green-800' }
 ];
 ---
 <BaseLayout title="Our Work | Indian Pest Control" description="Recent pest management work and treatment activity across Delhi NCR.">
   <Header />
-  <main id="main-content" class="mx-auto max-w-[1180px] px-[22px] py-16 md:py-20">
-    <div class="flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <h1 class="text-[clamp(2.4rem,5vw,4rem)] font-bold">Our work.</h1>
-        <p class="mt-4 max-w-2xl text-lg text-slate-600">Recent residential, commercial, and industrial pest management programmes across Delhi NCR.</p>
+  <main id="main-content">
+    <PageHero
+      eyebrow="Our work"
+      title="Recent projects across Delhi NCR."
+      lead="Residential, commercial and industrial pest management programmes — planned, treated and documented."
+      crumbs={[['Our work', '/gallery']]}
+    />
+    <section class="section bg-white">
+      <div class="container-site">
+        <div id="gallery-grid" class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {items.map((item) => (
+            <article class="group overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-soft transition duration-300 hover:-translate-y-1 hover:shadow-lift">
+              <div class={`relative grid aspect-[4/3] place-items-center overflow-hidden bg-gradient-to-br ${item.tone}`}>
+                <div class="bg-grid-light absolute inset-0 opacity-70" aria-hidden="true"></div>
+                <div class="relative grid h-20 w-20 place-items-center rounded-3xl bg-white/10 text-white ring-1 ring-white/20 backdrop-blur transition duration-500 group-hover:scale-110"><Icon name={item.icon} size={38} strokeWidth={1.5} /></div>
+                <span class="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-ink backdrop-blur">{item.service}</span>
+              </div>
+              <div class="p-6">
+                <h2 class="text-lg font-bold leading-snug text-ink">{item.title}</h2>
+                <p class="mt-2 flex items-center gap-1.5 text-sm text-slate-500"><Icon name="pin" size={15} class="text-green-700" /> {item.place}</p>
+              </div>
+            </article>
+          ))}
+        </div>
       </div>
-      <a href="/quote" class="rounded-full bg-green-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-green-900">Request a quote</a>
-    </div>
-
-    <div id="gallery-grid" class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-      {items.map((item) => (
-        <article class="flex h-52 flex-col justify-end rounded-[14px] bg-gradient-to-br from-green-900 to-blue-700 p-5 text-white">
-          <span class="text-xs font-semibold uppercase tracking-wide text-white/80">{item.tag}</span>
-          <h2 class="mt-1 font-serif text-lg font-bold">{item.title}</h2>
-        </article>
-      ))}
-    </div>
+    </section>
+    <CtaBand />
   </main>
   <Footer />
 </BaseLayout>

@@ -1,0 +1,39 @@
+---
+interface Props {
+  eyebrow?: string;
+  title: string;
+  lead?: string;
+  crumbs?: [string, string][];
+  align?: 'left' | 'center';
+}
+const { eyebrow, title, lead, crumbs = [], align = 'left' } = Astro.props;
+const centered = align === 'center';
+---
+<section class="relative overflow-hidden border-b border-slate-200/70 bg-sand">
+  <div class="bg-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_70%_90%_at_70%_0%,#000_30%,transparent_75%)]" aria-hidden="true"></div>
+  <div class="pointer-events-none absolute -right-32 -top-40 h-[420px] w-[420px] rounded-full bg-sky blur-3xl" aria-hidden="true"></div>
+  <div class="pointer-events-none absolute -bottom-40 -left-24 h-[360px] w-[360px] rounded-full bg-mint blur-3xl" aria-hidden="true"></div>
+  <div class:list={['container-site relative pb-14 pt-10 md:pb-20 md:pt-14', centered && 'text-center']}>
+    {crumbs.length > 0 && (
+      <nav aria-label="Breadcrumb" class:list={['mb-8 text-sm text-slate-500', centered && 'flex justify-center']}>
+        <ol class="flex flex-wrap items-center gap-2">
+          <li><a class="transition hover:text-green-700" href="/">Home</a></li>
+          {crumbs.map(([label, href], i) => (
+            <li class="flex items-center gap-2">
+              <span aria-hidden="true" class="text-slate-300">/</span>
+              {i === crumbs.length - 1
+                ? <span aria-current="page" class="font-medium text-ink">{label}</span>
+                : <a class="transition hover:text-green-700" href={href}>{label}</a>}
+            </li>
+          ))}
+        </ol>
+      </nav>
+    )}
+    <div class:list={['max-w-3xl', centered && 'mx-auto']}>
+      {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+      <h1 class="h-page mt-4">{title}</h1>
+      {lead && <p class:list={['lead mt-5 max-w-2xl', centered && 'mx-auto']}>{lead}</p>}
+      <slot />
+    </div>
+  </div>
+</section>

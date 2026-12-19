@@ -2,6 +2,9 @@
 import BaseLayout from '@layouts/BaseLayout.astro';
 import Header from '@components/Header.astro';
 import Footer from '@components/Footer.astro';
+import PageHero from '@components/PageHero.astro';
+import Icon from '@components/Icon.astro';
+import CtaBand from '@components/CtaBand.astro';
 
 const posts = [
   {
@@ -23,25 +26,28 @@ const posts = [
 ---
 <BaseLayout title="Pest Control Advice | Indian Pest Control" description="Practical pest prevention and treatment advice for Delhi NCR homes and businesses.">
   <Header />
-  <main id="main-content" class="mx-auto max-w-[1180px] px-[22px] py-16 md:py-20">
-    <div class="flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <h1 class="text-[clamp(2.4rem,5vw,4rem)] font-bold">Pest advice.</h1>
-        <p class="mt-3 max-w-2xl text-lg text-slate-600">Practical prevention tips and inspection checklists for Delhi NCR properties.</p>
+  <main id="main-content">
+    <PageHero
+      eyebrow="Pest advice"
+      title="Practical tips from our technicians."
+      lead="Prevention advice and inspection checklists for Delhi NCR homes and businesses."
+      crumbs={[['Advice', '/blog']]}
+    />
+    <section class="section bg-white">
+      <div class="container-site">
+        <div id="blog-grid" class="grid gap-6 md:grid-cols-3">
+          {posts.map((post) => (
+            <article class="card card-hover flex flex-col p-7">
+              <span class="w-fit rounded-full bg-mint px-3 py-1 text-xs font-semibold text-green-800">{post.tag}</span>
+              <h2 class="mt-5 text-xl font-bold leading-snug text-ink">{post.title}</h2>
+              <p class="mt-3 flex-1 text-[15px] leading-7 text-slate-600">{post.excerpt}</p>
+              <a href="/quote" class="link-arrow mt-6 border-t border-slate-100 pt-5">Ask an expert <Icon name="arrow" size={15} /></a>
+            </article>
+          ))}
+        </div>
       </div>
-      <a href="/quote" class="rounded-full bg-green-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-green-900">Request a quote</a>
-    </div>
-
-    <div id="blog-grid" class="mt-10 grid gap-5 md:grid-cols-3">
-      {posts.map((post) => (
-        <article class="flex flex-col rounded-[14px] border border-slate-200 p-6">
-          <span class="w-fit rounded-full bg-mint px-3 py-1 text-xs font-semibold text-green-700">{post.tag}</span>
-          <h2 class="mt-4 text-xl font-bold">{post.title}</h2>
-          <p class="mt-3 flex-1 text-sm leading-6 text-slate-600">{post.excerpt}</p>
-          <a href="/quote" class="mt-4 text-sm font-semibold text-blue-700 hover:underline">Ask an expert / Get quote →</a>
-        </article>
-      ))}
-    </div>
+    </section>
+    <CtaBand />
   </main>
   <Footer />
 
@@ -62,11 +68,11 @@ const posts = [
         if (!grid) return;
         const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[c]!));
         grid.innerHTML = published.map((post) => `
-          <article class="flex flex-col rounded-[14px] border border-slate-200 p-6">
-            <span class="w-fit rounded-full bg-mint px-3 py-1 text-xs font-semibold text-green-700">${esc(post.tag || 'Advice')}</span>
-            <h2 class="mt-4 text-xl font-bold">${esc(post.title)}</h2>
-            <p class="mt-3 flex-1 text-sm leading-6 text-slate-600">${esc(post.excerpt || post.body || '')}</p>
-            <a href="/quote" class="mt-4 text-sm font-semibold text-blue-700 hover:underline">Ask an expert / Get quote →</a>
+          <article class="card card-hover flex flex-col p-7">
+            <span class="w-fit rounded-full bg-mint px-3 py-1 text-xs font-semibold text-green-800">${esc(post.tag || 'Advice')}</span>
+            <h2 class="mt-5 text-xl font-bold leading-snug text-ink">${esc(post.title)}</h2>
+            <p class="mt-3 flex-1 text-[15px] leading-7 text-slate-600">${esc(post.excerpt || post.body || '')}</p>
+            <a href="/quote" class="link-arrow mt-6 border-t border-slate-100 pt-5">Ask an expert <span aria-hidden="true">→</span></a>
           </article>
         `).join('');
       } catch {

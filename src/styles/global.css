@@ -8,23 +8,83 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 76px;
+  scroll-padding-top: 96px;
 }
 
 body {
   font-family: 'Instrument Sans', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 h1, h2, h3 {
   font-family: 'Fraunces', Georgia, serif;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
 }
+
+p { text-wrap: pretty; }
+
+::selection { background: #cfe8da; color: #062b1c; }
 
 :focus-visible {
   outline: 3px solid #5aa9ff;
   outline-offset: 3px;
 }
+
+@layer components {
+  /* Layout */
+  .container-site { @apply mx-auto w-full max-w-site px-5 sm:px-6 lg:px-8; }
+  .section { @apply py-16 md:py-24 lg:py-28; }
+  .section-sm { @apply py-14 md:py-16; }
+
+  /* Typography */
+  .eyebrow { @apply inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-green-700; }
+  .eyebrow::before { content: ''; @apply h-px w-6 bg-current opacity-60; }
+  .eyebrow-light { @apply text-green-100; }
+  .h-display { @apply text-[clamp(2.5rem,5.6vw,4.4rem)] font-bold leading-[1.03] text-ink; }
+  .h-page { @apply text-[clamp(2.25rem,4.6vw,3.6rem)] font-bold leading-[1.06] text-ink; }
+  .h-section { @apply text-[clamp(1.9rem,3.6vw,2.75rem)] font-bold leading-[1.1] text-ink; }
+  .lead { @apply text-lg leading-8 text-slate-600; }
+
+  /* Buttons */
+  .btn { @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-6 py-3.5 text-[15px] font-semibold transition duration-200 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-60; }
+  .btn-sm { @apply px-4 py-2.5 text-sm; }
+  .btn-primary { @apply bg-green-700 text-white shadow-glow hover:-translate-y-0.5 hover:bg-green-800; }
+  .btn-secondary { @apply border border-slate-300 bg-white text-ink hover:border-ink hover:bg-ink hover:text-white; }
+  .btn-outline-light { @apply border border-white/30 text-white hover:border-white hover:bg-white hover:text-ink; }
+  .btn-light { @apply bg-white text-green-900 hover:-translate-y-0.5 hover:bg-mint; }
+  .btn-whatsapp { @apply bg-[#25d366] text-[#053b1a] hover:-translate-y-0.5 hover:brightness-95; }
+  .link-arrow { @apply inline-flex items-center gap-1.5 text-sm font-semibold text-green-700 transition hover:gap-2.5 hover:text-green-900; }
+
+  /* Surfaces */
+  .card { @apply rounded-2xl border border-slate-200/80 bg-white shadow-soft; }
+  .card-hover { @apply transition duration-300 hover:-translate-y-1 hover:border-green-700/30 hover:shadow-lift; }
+  .icon-tile { @apply grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-mint text-green-700 ring-1 ring-green-700/10; }
+  .chip { @apply inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-700; }
+
+  /* Forms */
+  .field-label { @apply mb-1.5 block text-sm font-semibold text-ink; }
+  .field-hint { @apply font-normal text-slate-500; }
+  .field { @apply block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-[15px] text-ink shadow-[inset_0_1px_2px_rgba(15,31,42,.04)] transition placeholder:text-slate-400 hover:border-slate-400 focus:border-green-700 focus:outline-none focus:ring-4 focus:ring-green-700/15; }
+  .field[aria-invalid='true'] { @apply border-red-500 bg-red-50/40 focus:ring-red-500/15; }
+  select.field { @apply appearance-none bg-[length:16px] bg-[right_14px_center] bg-no-repeat pr-10; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
+  .field-error { @apply mt-1.5 min-h-5 text-xs font-medium text-red-700; }
+  .pill-option { @apply rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700 transition hover:border-green-700 hover:bg-mint hover:text-green-900; }
+}
+
+.bg-grid {
+  background-image: linear-gradient(rgba(15,31,42,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(15,31,42,.045) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+.bg-grid-light {
+  background-image: linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+details > summary { list-style: none; }
+details > summary::-webkit-details-marker { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
