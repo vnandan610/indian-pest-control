@@ -2,39 +2,41 @@
 import BaseLayout from '@layouts/BaseLayout.astro';
 import Header from '@components/Header.astro';
 import Footer from '@components/Footer.astro';
+import Icon from '@components/Icon.astro';
+import PageHero from '@components/PageHero.astro';
+import CtaBand from '@components/CtaBand.astro';
 import { defaultProcessSteps } from '@data/siteDefaults';
+import { renderProcessStep } from '../lib/cards';
 ---
 <BaseLayout title="Treatment Process | Indian Pest Control" description="See how Indian Pest Control diagnoses, treats and follows up on pest issues across Delhi NCR.">
   <Header />
-  <main id="main-content" class="mx-auto max-w-[1180px] px-[22px] py-16 md:py-20">
-    <h1 class="text-[clamp(2.4rem,5vw,4rem)] font-bold">How treatment works.</h1>
-    <ol id="process-list" class="mt-10 grid gap-4 md:grid-cols-5">
-      {defaultProcessSteps.map((step) => (
-        <li class="rounded-[14px] border border-slate-200 p-5">
-          <span class="grid h-10 w-10 place-items-center rounded-full bg-green-700 font-serif text-white">{step.step}</span>
-          <h2 class="mt-4 text-lg font-bold">{step.title}</h2>
-          <p class="mt-2 text-sm text-slate-600">{step.description}</p>
-        </li>
-      ))}
-    </ol>
+  <main id="main-content">
+    <PageHero eyebrow="Integrated Pest Management" title="How treatment works." lead="We diagnose first, then use the least intervention needed. Prevention and monitoring are part of the plan, not an afterthought." />
+    <section class="bg-paper py-16 md:py-24" aria-label="Treatment steps">
+      <div class="container-site">
+        <ol id="process-list" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-5" data-reveal>
+          {defaultProcessSteps.map((step, i) => <Fragment set:html={renderProcessStep(step, i, 'h2')} />)}
+        </ol>
+        <div class="mt-12 flex flex-col items-start justify-between gap-6 rounded-2xl border border-line bg-white p-8 md:flex-row md:items-center" data-reveal>
+          <p class="max-w-xl text-ink-muted"><strong class="font-semibold text-ink">Not sure which treatment you need?</strong> A technician can inspect first and recommend a plan, with a written quote before any work begins.</p>
+          <a href="/contact?intent=inspection" class="btn btn-primary shrink-0">Book free inspection <Icon name="arrow-right" class="h-4 w-4" strokeWidth={2} /></a>
+        </div>
+      </div>
+    </section>
+    <CtaBand />
   </main>
   <Footer />
 
   <script>
-    import { escapeHtml, fetchCmsCollection } from '../lib/publicContent';
+    import { fetchCmsCollection } from '../lib/publicContent';
+    import { renderProcessStep } from '../lib/cards';
     import type { ProcessItem } from '../data/siteDefaults';
 
     void fetchCmsCollection<ProcessItem>('process').then((items) => {
       const list = document.querySelector('#process-list');
       if (!list || !items.length) return;
       items.sort((a, b) => Number(a.step || 0) - Number(b.step || 0));
-      list.innerHTML = items.map((step, idx) => `
-        <li class="rounded-[14px] border border-slate-200 p-5">
-          <span class="grid h-10 w-10 place-items-center rounded-full bg-green-700 font-serif text-white">${escapeHtml(step.step || idx + 1)}</span>
-          <h2 class="mt-4 text-lg font-bold">${escapeHtml(step.title)}</h2>
-          <p class="mt-2 text-sm text-slate-600">${escapeHtml(step.description)}</p>
-        </li>
-      `).join('');
+      list.innerHTML = items.map((step, idx) => renderProcessStep(step, idx, 'h2')).join('');
     });
   </script>
 </BaseLayout>

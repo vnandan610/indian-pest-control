@@ -1,0 +1,22 @@
+---
+interface Props {
+  variant?: 'dark' | 'light';
+  class?: string;
+}
+
+const { variant = 'dark', class: className = '' } = Astro.props;
+const light = variant === 'light';
+---
+<a href="/" class:list={['group inline-flex shrink-0 items-center gap-3', className]} aria-label="Indian Pest Control home">
+  <span class:list={['relative grid h-10 w-10 place-items-center rounded-xl transition duration-500 ease-soft group-hover:rotate-[-4deg]', light ? 'bg-white/10 ring-1 ring-inset ring-white/15' : 'bg-forest-900']} aria-hidden="true">
+    <svg viewBox="0 0 32 32" class="h-6 w-6" fill="none">
+      <path d="M16 3.5 26 7.6v7.1c0 6.6-4.3 12.1-10 13.8C10.3 26.8 6 21.3 6 14.7V7.6L16 3.5Z" stroke="#E9D4AB" stroke-width="1.6" stroke-linejoin="round" />
+      <path d="M16 22.5c0-5.2 2.3-8.6 6-10.5-4.6-.3-8.2 2-9.3 5.8" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M16 22.5c-.4-2.6-1.6-4.3-3.6-5.3" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" />
+    </svg>
+  </span>
+  <span class="flex flex-col leading-none">
+    <span class:list={['font-serif text-[1.42rem] tracking-[-0.01em]', light ? 'text-white' : 'text-ink']} data-site-text="brandName">Indian Pest Control</span>
+    <span class:list={['mt-1 text-[0.6rem] font-semibold uppercase tracking-[0.26em]', light ? 'text-brass-200/80' : 'text-brass-600']}>Est. 2002 · Delhi NCR</span>
+  </span>
+</a>

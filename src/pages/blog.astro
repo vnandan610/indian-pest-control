@@ -2,81 +2,86 @@
 import BaseLayout from '@layouts/BaseLayout.astro';
 import Header from '@components/Header.astro';
 import Footer from '@components/Footer.astro';
+import Icon from '@components/Icon.astro';
+import PageHero from '@components/PageHero.astro';
+import CtaBand from '@components/CtaBand.astro';
 import { defaultBlogPosts } from '@data/siteDefaults';
+import { renderBlogCard } from '../lib/cards';
 ---
 <BaseLayout title="Pest Control Advice | Indian Pest Control" description="Practical pest prevention and treatment advice for Delhi NCR homes and businesses.">
   <Header />
-  <main id="main-content" class="mx-auto max-w-[1180px] px-[22px] py-16 md:py-20">
-    <div class="flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <h1 class="text-[clamp(2.4rem,5vw,4rem)] font-bold">Pest advice.</h1>
-        <p class="mt-3 max-w-2xl text-lg text-slate-600">Practical prevention tips and inspection checklists for Delhi NCR properties.</p>
-      </div>
-      <a href="/quote" class="rounded-full bg-green-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-green-900">Request a quote</a>
-    </div>
+  <main id="main-content">
+    <PageHero eyebrow="Journal" title="Pest advice." lead="Practical prevention tips and inspection checklists for Delhi NCR properties.">
+      <a href="/quote" class="btn btn-primary mt-9">Request a quote <Icon name="arrow-right" class="h-4 w-4" strokeWidth={2} /></a>
+    </PageHero>
 
-    <div id="blog-grid" class="mt-10 grid gap-5 md:grid-cols-3">
-      {defaultBlogPosts.map((post, idx) => (
-        <article class="flex flex-col rounded-[14px] border border-slate-200 p-6">
-          <span class="w-fit rounded-full bg-mint px-3 py-1 text-xs font-semibold text-green-700">{post.tag}</span>
-          <h2 class="mt-4 text-xl font-bold">{post.title}</h2>
-          <p class="mt-3 flex-1 text-sm leading-6 text-slate-600">{post.excerpt}</p>
-          <div class="mt-4 flex items-center justify-between gap-2 border-t border-slate-100 pt-3 text-sm font-semibold">
-            <button type="button" class="read-post text-blue-700 hover:underline" data-post-index={idx}>Read article →</button>
-            <a href="/quote" class="text-green-700 hover:underline">Get quote</a>
-          </div>
-        </article>
-      ))}
-    </div>
-
-    <div id="blog-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 p-4" role="dialog" aria-modal="true" aria-labelledby="blog-modal-title">
-      <article class="max-h-[85vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl">
-        <div class="flex items-start justify-between gap-3">
-          <span id="blog-modal-tag" class="rounded-full bg-mint px-3 py-1 text-xs font-semibold text-green-700"></span>
-          <button id="close-blog-modal" type="button" class="rounded-lg px-2.5 py-1 text-xl text-slate-500 hover:bg-slate-100" aria-label="Close">×</button>
+    <section class="bg-paper py-16 md:py-24" aria-label="Articles">
+      <div class="container-site">
+        <div id="blog-grid" class="grid gap-5 md:grid-cols-2 lg:grid-cols-3" data-reveal>
+          {defaultBlogPosts.map((post, idx) => <Fragment set:html={renderBlogCard(post, idx)} />)}
         </div>
-        <h2 id="blog-modal-title" class="mt-4 text-2xl font-bold text-ink"></h2>
-        <p id="blog-modal-body" class="mt-4 whitespace-pre-line text-sm leading-7 text-slate-700"></p>
-        <div class="mt-6 border-t border-slate-200 pt-4">
-          <a href="/quote" class="inline-flex rounded-full bg-green-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-green-900">Request a quote for your property</a>
+      </div>
+    </section>
+
+    <div id="blog-modal" class="fixed inset-0 z-[60] hidden items-end justify-center bg-forest-950/60 p-0 backdrop-blur-sm sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-labelledby="blog-modal-title">
+      <article class="max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-t-[28px] bg-white p-7 shadow-float sm:rounded-[28px] sm:p-10">
+        <div class="flex items-start justify-between gap-3">
+          <span id="blog-modal-tag" class="rounded-full bg-brass-50 px-3 py-1 text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-brass-700 ring-1 ring-inset ring-brass-100"></span>
+          <button id="close-blog-modal" type="button" class="grid h-10 w-10 place-items-center rounded-full border border-line text-ink-muted transition hover:border-forest-400 hover:text-ink" aria-label="Close"><Icon name="x" class="h-4 w-4" strokeWidth={2} /></button>
+        </div>
+        <h2 id="blog-modal-title" class="mt-6 text-display-sm text-ink"></h2>
+        <p id="blog-modal-body" class="mt-6 whitespace-pre-line text-[1.02rem] leading-[1.85] text-ink-soft"></p>
+        <div class="mt-10 flex flex-col gap-4 rounded-2xl bg-paper p-6 sm:flex-row sm:items-center sm:justify-between">
+          <p class="text-sm text-ink-muted">Seeing signs at your property?</p>
+          <a href="/quote" class="btn btn-primary btn-sm">Request a quote for your property</a>
         </div>
       </article>
     </div>
+
+    <CtaBand />
   </main>
   <Footer />
 
   <script>
     import { defaultBlogPosts, type BlogItem } from '../data/siteDefaults';
-    import { escapeHtml, fetchCmsCollection } from '../lib/publicContent';
+    import { fetchCmsCollection } from '../lib/publicContent';
+    import { renderBlogCard } from '../lib/cards';
 
     let currentPosts: BlogItem[] = [...defaultBlogPosts];
+    let lastTrigger: HTMLElement | null = null;
     const modal = document.querySelector('#blog-modal') as HTMLElement;
     const modalTag = document.querySelector('#blog-modal-tag') as HTMLElement;
     const modalTitle = document.querySelector('#blog-modal-title') as HTMLElement;
     const modalBody = document.querySelector('#blog-modal-body') as HTMLElement;
+    const closeButton = document.querySelector('#close-blog-modal') as HTMLElement;
 
-    function openPost(index: number) {
+    function openPost(index: number, trigger?: HTMLElement) {
       const post = currentPosts[index];
       if (!post) return;
+      lastTrigger = trigger ?? null;
       modalTag.textContent = post.tag || 'Pest Advice';
       modalTitle.textContent = post.title;
       modalBody.textContent = post.body || post.excerpt || '';
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+      document.body.classList.add('overflow-hidden');
+      closeButton?.focus();
     }
 
     function closeModal() {
       modal.classList.add('hidden');
       modal.classList.remove('flex');
+      document.body.classList.remove('overflow-hidden');
+      lastTrigger?.focus();
     }
 
     function bindReadButtons() {
       document.querySelectorAll('.read-post').forEach((btn) => {
-        btn.addEventListener('click', () => openPost(Number((btn as HTMLElement).dataset.postIndex)));
+        btn.addEventListener('click', () => openPost(Number((btn as HTMLElement).dataset.postIndex), btn as HTMLElement));
       });
     }
 
-    document.querySelector('#close-blog-modal')?.addEventListener('click', closeModal);
+    closeButton?.addEventListener('click', closeModal);
     modal?.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeModal(); });
 
@@ -87,17 +92,7 @@ import { defaultBlogPosts } from '@data/siteDefaults';
       const grid = document.querySelector('#blog-grid');
       if (!grid || !published.length) return;
       currentPosts = published;
-      grid.innerHTML = published.map((post, idx) => `
-        <article class="flex flex-col rounded-[14px] border border-slate-200 p-6">
-          <span class="w-fit rounded-full bg-mint px-3 py-1 text-xs font-semibold text-green-700">${escapeHtml(post.tag || 'Advice')}</span>
-          <h2 class="mt-4 text-xl font-bold">${escapeHtml(post.title)}</h2>
-          <p class="mt-3 flex-1 text-sm leading-6 text-slate-600">${escapeHtml(post.excerpt || post.body || '')}</p>
-          <div class="mt-4 flex items-center justify-between gap-2 border-t border-slate-100 pt-3 text-sm font-semibold">
-            <button type="button" class="read-post text-blue-700 hover:underline" data-post-index="${idx}">Read article →</button>
-            <a href="/quote" class="text-green-700 hover:underline">Get quote</a>
-          </div>
-        </article>
-      `).join('');
+      grid.innerHTML = published.map((post, idx) => renderBlogCard(post, idx)).join('');
       bindReadButtons();
     });
   </script>

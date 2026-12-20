@@ -2,6 +2,7 @@
 import BaseLayout from '@layouts/BaseLayout.astro';
 import Header from '@components/Header.astro';
 import Footer from '@components/Footer.astro';
+import Icon from '@components/Icon.astro';
 import EnquiryForm from '@components/EnquiryForm.astro';
 
 const phone = import.meta.env.PUBLIC_PHONE;
@@ -9,26 +10,72 @@ const whatsapp = import.meta.env.PUBLIC_WHATSAPP;
 const email = import.meta.env.PUBLIC_CONTACT_EMAIL;
 const callHref = phone ? `tel:${phone.replace(/[^+\d]/g, '')}` : '#contact-actions';
 const whatsappHref = whatsapp ? `https://wa.me/${whatsapp.replace(/[^\d]/g, '')}?text=${encodeURIComponent('Hello, I would like to book a pest control inspection.')}` : '#contact-actions';
+const cardClass = 'group card card-interactive flex flex-col p-7';
 ---
 <BaseLayout title="Contact & Book an Inspection | Indian Pest Control" description="Contact Indian Pest Control to request an inspection or quote across Delhi NCR.">
   <Header />
-  <main id="main-content" class="mx-auto max-w-[1180px] px-[22px] py-16 md:py-20">
-    <h1 class="text-[clamp(2.4rem,5vw,4rem)] font-bold">Talk to us today.</h1>
-    <p class="mt-4 max-w-2xl text-lg text-slate-600">Request an inspection or ask for a quote. We serve Delhi, Gurugram, Noida, Greater Noida, Ghaziabad and Faridabad.</p>
+  <main id="main-content" class="bg-paper">
+    <section class="relative overflow-hidden border-b border-line">
+      <div class="bg-contour pointer-events-none absolute inset-0" aria-hidden="true"></div>
+      <div class="container-site relative pb-16 pt-14 md:pt-20">
+        <div class="max-w-3xl" data-reveal>
+          <span class="eyebrow">Contact</span>
+          <h1 class="mt-5 text-display-lg text-ink">Talk to us today.</h1>
+          <p class="mt-6 max-w-2xl text-lg leading-relaxed text-ink-muted">Request an inspection or ask for a quote. We serve Delhi, Gurugram, Noida, Greater Noida, Ghaziabad and Faridabad.</p>
+        </div>
 
-    <div id="contact-actions" class="mt-8 grid gap-5 md:grid-cols-3">
-      <a data-contact-call href={callHref} class="rounded-[14px] border border-slate-200 p-6 transition hover:border-blue-700 hover:shadow-md"><span class="text-sm font-semibold text-slate-500">Phone (<span data-contact-text="hours">8 AM – 9 PM</span>)</span><strong data-contact-text="phone" class="mt-2 block text-lg text-blue-700">{phone || 'Configure contact number'}</strong></a>
-      <a data-contact-wa data-wa-text="Hello, I would like to book a pest control inspection." href={whatsappHref} target={whatsapp ? '_blank' : undefined} rel="noopener" class="rounded-[14px] border border-slate-200 p-6 transition hover:border-[#167a43] hover:shadow-md"><span class="text-sm font-semibold text-slate-500">WhatsApp</span><strong class="mt-2 block text-lg text-[#167a43]">Start a conversation →</strong></a>
-      {email ? <a data-contact-email href={`mailto:${email}`} class="rounded-[14px] border border-slate-200 p-6 transition hover:border-blue-700 hover:shadow-md"><span class="text-sm font-semibold text-slate-500">Email</span><strong data-contact-text="email" class="mt-2 block text-lg text-blue-700">{email}</strong></a> : <div class="rounded-[14px] border border-slate-200 p-6"><span class="text-sm font-semibold text-slate-500">Email</span><strong data-contact-text="email" class="mt-2 block text-lg">Configure in environment</strong></div>}
-    </div>
+        <div id="contact-actions" class="mt-12 grid gap-5 md:grid-cols-3" data-reveal style="--reveal-delay:100ms">
+          <a data-contact-call href={callHref} class={cardClass}>
+            <span class="icon-tile"><Icon name="phone" class="h-5 w-5" /></span>
+            <span class="mt-6 text-xs font-semibold uppercase tracking-[0.16em] text-ink-muted">Phone · <span data-contact-text="hours">8 AM – 9 PM</span></span>
+            <strong data-contact-text="phone" class="mt-2 block text-lg font-semibold text-ink">{phone || 'Configure contact number'}</strong>
+          </a>
+          <a data-contact-wa data-wa-text="Hello, I would like to book a pest control inspection." href={whatsappHref} target={whatsapp ? '_blank' : undefined} rel="noopener" class={cardClass}>
+            <span class="icon-tile bg-[#eaf7ef] text-[#146c3b] ring-[#cdeedb]"><Icon name="message-circle" class="h-5 w-5" /></span>
+            <span class="mt-6 text-xs font-semibold uppercase tracking-[0.16em] text-ink-muted">WhatsApp</span>
+            <strong class="mt-2 inline-flex items-center gap-2 text-lg font-semibold text-ink">Start a conversation <Icon name="arrow-right" class="h-4 w-4 transition-transform group-hover:translate-x-0.5" strokeWidth={1.8} /></strong>
+          </a>
+          {email ? (
+            <a data-contact-email href={`mailto:${email}`} class={cardClass}>
+              <span class="icon-tile"><Icon name="mail" class="h-5 w-5" /></span>
+              <span class="mt-6 text-xs font-semibold uppercase tracking-[0.16em] text-ink-muted">Email</span>
+              <strong data-contact-text="email" class="mt-2 block break-all text-lg font-semibold text-ink">{email}</strong>
+            </a>
+          ) : (
+            <div class="card flex flex-col p-7">
+              <span class="icon-tile"><Icon name="mail" class="h-5 w-5" /></span>
+              <span class="mt-6 text-xs font-semibold uppercase tracking-[0.16em] text-ink-muted">Email</span>
+              <strong data-contact-text="email" class="mt-2 block break-all text-lg font-semibold text-ink">Configure in environment</strong>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
 
-    <div class="mt-10">
+    <section class="container-site grid gap-8 py-12 md:py-16 lg:grid-cols-[1fr_340px] lg:gap-10">
       <EnquiryForm
         defaultRequestType="inspection"
         heading="Book an inspection or request a quote"
         subtitle="Your details go securely to our team. Switch between Quote and Inspection anytime."
       />
-    </div>
+      <aside class="space-y-5 lg:sticky lg:top-28 lg:h-fit">
+        <div class="card p-7">
+          <h2 class="font-serif text-[1.75rem] leading-tight text-ink">Visit &amp; hours</h2>
+          <ul class="mt-5 space-y-4 text-sm text-ink-soft">
+            <li class="flex gap-3"><Icon name="map-pin" class="mt-0.5 h-4 w-4 shrink-0 text-forest-700" /> <span data-contact-text="address">New Delhi, Delhi NCR</span></li>
+            <li class="flex gap-3"><Icon name="clock" class="mt-0.5 h-4 w-4 shrink-0 text-forest-700" /> <span data-contact-text="hours">Mon–Sun, 8:00 AM – 9:00 PM</span></li>
+          </ul>
+        </div>
+        <div class="card p-7">
+          <h2 class="font-sans text-base font-semibold text-ink">Areas we cover</h2>
+          <ul class="mt-4 flex flex-wrap gap-2">
+            {['Delhi', 'Gurugram', 'Noida', 'Greater Noida', 'Ghaziabad', 'Faridabad'].map((city) => (
+              <li class="rounded-full border border-line bg-paper px-3 py-1.5 text-xs font-medium text-ink-soft">{city}</li>
+            ))}
+          </ul>
+        </div>
+      </aside>
+    </section>
   </main>
   <Footer />
 </BaseLayout>

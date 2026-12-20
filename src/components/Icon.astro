@@ -1,0 +1,12 @@
+---
+import { icon } from '../lib/icons';
+
+interface Props {
+  name: string;
+  class?: string;
+  strokeWidth?: number;
+}
+
+const { name, class: className = 'h-5 w-5', strokeWidth = 1.6 } = Astro.props;
+---
+<Fragment set:html={icon(name, className, strokeWidth)} />

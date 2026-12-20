@@ -1,16 +1,9 @@
 import { collection, doc, getDoc, getDocs } from 'firebase/firestore';
 import { getFirebaseFirestore, isFirebaseConfigured } from './firebase';
 import type { ContactSettings, SiteSettings } from '../data/siteDefaults';
-
-export function escapeHtml(value: unknown): string {
-  return String(value ?? '').replace(/[&<>"']/g, (character) => ({
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    '"': '&quot;',
-    "'": '&#039;'
-  })[character]!);
-}
+import { escapeHtml } from './html';
+import { renderCheckItem } from './cards';
+export { escapeHtml };
 
 export async function fetchCmsDoc<T extends Record<string, any>>(docName: string): Promise<Partial<T> | null> {
   if (!isFirebaseConfigured()) return null;
@@ -54,7 +47,7 @@ export function applySiteTextBindings(site: Partial<SiteSettings> | null) {
     document.querySelectorAll<HTMLElement>('[data-site-bullets]').forEach((list) => {
       list.innerHTML = site.aboutPoints!
         .filter((p) => typeof p === 'string' && p.trim())
-        .map((point) => `<li class="flex gap-3"><span class="text-green-700">✓</span>${escapeHtml(point)}</li>`)
+        .map((point) => renderCheckItem(point))
         .join('');
     });
   }
@@ -73,7 +66,11 @@ export function applyContactBindings(contact: Partial<ContactSettings> | null) {
     document.querySelectorAll<HTMLAnchorElement>('[data-contact-call]').forEach((a) => {
       a.href = telHref;
       if (a.dataset.contactLabel === 'phone') a.textContent = phone;
-      if (a.dataset.contactLabel === 'call-prefix') a.textContent = `📞 Call ${phone}`;
+      if (a.dataset.contactLabel === 'call-prefix') {
+        const label = a.querySelector<HTMLElement>('[data-label]');
+        if (label) label.textContent = `Call ${phone}`;
+        else a.textContent = `Call ${phone}`;
+      }
     });
     document.querySelectorAll<HTMLElement>('[data-contact-text="phone"]').forEach((el) => {
       el.textContent = phone;

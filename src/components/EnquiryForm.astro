@@ -1,5 +1,6 @@
 ---
 import { services } from '@data/services';
+import Icon from './Icon.astro';
 
 interface Props {
   defaultRequestType?: 'quote' | 'inspection';
@@ -17,173 +18,188 @@ const {
 
 const serviceOptions = services.map((s) => ({ slug: s.slug, name: s.name }));
 ---
-<section class="rounded-[22px] border border-slate-200 bg-white p-5 shadow-sm md:p-8" aria-labelledby="enquiry-heading" data-default-intent={defaultRequestType}>
-  <div class="flex flex-wrap items-start justify-between gap-4">
-    <div>
-      <h2 id="enquiry-heading" class="text-2xl font-bold text-ink">{heading}</h2>
-      <p class="mt-1.5 text-sm text-slate-600">{subtitle}</p>
+<section class="card relative overflow-hidden p-6 sm:p-8 md:p-10" aria-labelledby="enquiry-heading" data-default-intent={defaultRequestType}>
+  <div class="flex flex-col gap-6 border-b border-line pb-8 lg:flex-row lg:items-start lg:justify-between">
+    <div class="max-w-lg">
+      <h2 id="enquiry-heading" class="font-serif text-[2rem] leading-tight text-ink">{heading}</h2>
+      <p class="mt-2 text-[0.95rem] leading-relaxed text-ink-muted">{subtitle}</p>
     </div>
 
-    <div class="inline-flex rounded-full border border-slate-200 bg-slate-50 p-1" role="group" aria-label="Request type">
-      <button type="button" class="intent-toggle rounded-full px-4 py-1.5 text-xs font-semibold transition" data-intent="quote">Request Quote</button>
-      <button type="button" class="intent-toggle rounded-full px-4 py-1.5 text-xs font-semibold transition" data-intent="inspection">Book Inspection</button>
+    <div class="inline-flex w-full shrink-0 rounded-full border border-line bg-paper p-1 sm:w-auto" role="group" aria-label="Request type">
+      <button type="button" class="intent-toggle flex-1 whitespace-nowrap rounded-full px-4 py-2.5 text-sm sm:px-5 font-semibold text-ink-muted transition duration-300 sm:flex-none" data-intent="quote">Request Quote</button>
+      <button type="button" class="intent-toggle flex-1 whitespace-nowrap rounded-full px-4 py-2.5 text-sm sm:px-5 font-semibold text-ink-muted transition duration-300 sm:flex-none" data-intent="inspection">Book Inspection</button>
     </div>
   </div>
 
-  <div id="enquiry-success" class="mt-6 hidden rounded-2xl border border-green-700/20 bg-mint p-6 text-center" role="status" aria-live="polite">
-    <div class="mx-auto grid h-12 w-12 place-items-center rounded-full bg-green-700 text-xl text-white">✓</div>
-    <h3 class="mt-3 text-2xl font-bold text-green-950">Request received!</h3>
-    <p class="mt-2 text-sm text-slate-700">Your reference number is</p>
-    <div class="mt-2 inline-flex items-center gap-2 rounded-full border border-green-700/25 bg-white px-4 py-1.5">
-      <strong id="success-reference" class="font-mono text-base text-green-900">IPC-00000000</strong>
-      <button id="copy-reference" type="button" class="rounded-full bg-mint px-2.5 py-0.5 text-xs font-semibold text-green-900 hover:bg-green-700 hover:text-white">Copy</button>
+  <div id="enquiry-success" class="mt-8 hidden rounded-3xl border border-forest-100 bg-forest-50/60 px-6 py-12 text-center" role="status" aria-live="polite">
+    <div class="mx-auto grid h-16 w-16 place-items-center rounded-full bg-forest-800 text-white shadow-lift"><Icon name="check" class="h-7 w-7" strokeWidth={2.4} /></div>
+    <h3 class="mt-6 font-serif text-[2.2rem] leading-none text-ink">Request received</h3>
+    <p class="mt-4 text-sm text-ink-muted">Your reference number is</p>
+    <div class="mt-3 inline-flex items-center gap-3 rounded-full border border-line bg-white py-2 pl-5 pr-2 shadow-card">
+      <strong id="success-reference" class="font-mono text-base tracking-wide text-forest-900">IPC-00000000</strong>
+      <button id="copy-reference" type="button" class="rounded-full bg-forest-50 px-3 py-1 text-xs font-semibold text-forest-800 transition hover:bg-forest-800 hover:text-white">Copy</button>
     </div>
-    <p id="success-summary" class="mx-auto mt-3 max-w-md text-sm text-slate-600"></p>
-    <button id="new-request-button" type="button" class="mt-5 rounded-full border border-green-700 bg-white px-5 py-2.5 text-sm font-semibold text-green-900 transition hover:bg-green-700 hover:text-white">Submit another request</button>
+    <p id="success-summary" class="mx-auto mt-5 max-w-md text-sm leading-relaxed text-ink-muted"></p>
+    <button id="new-request-button" type="button" class="btn btn-secondary btn-sm mt-8">Submit another request</button>
   </div>
 
-  <form id="enquiry-form" class="mt-6" novalidate>
+  <form id="enquiry-form" class="mt-8" novalidate>
     <input type="hidden" id="requestType" name="requestType" value={defaultRequestType} />
 
-    <div class="grid gap-4 md:grid-cols-2">
+    <fieldset class="grid gap-x-5 gap-y-1 md:grid-cols-2">
+      <legend class="mb-5 flex items-center gap-3 text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-brass-600"><span class="grid h-6 w-6 place-items-center rounded-full bg-brass-50 font-serif text-sm normal-case tracking-normal text-brass-700 ring-1 ring-brass-100">1</span> Your property</legend>
       <div>
-        <label class="mb-1 block text-sm font-semibold" for="service">Service needed *</label>
-        <select class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5" id="service" name="service">
+        <label class="field-label" for="service">Service needed *</label>
+        <select class="field" id="service" name="service">
           <option value="">Select service</option>
           {serviceOptions.map((service) => (
             <option value={service.name} data-slug={service.slug}>{service.name}</option>
           ))}
         </select>
-        <p class="mt-1 min-h-5 text-xs text-red-700" data-error="service"></p>
+        <p class="field-error" data-error="service"></p>
       </div>
 
       <div>
-        <label class="mb-1 block text-sm font-semibold" for="propertyType">Property type *</label>
-        <select class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5" id="propertyType" name="propertyType">
+        <label class="field-label" for="propertyType">Property type *</label>
+        <select class="field" id="propertyType" name="propertyType">
           <option value="">Select property type</option>
           {['Residential', 'Commercial', 'Industrial', 'Institutional'].map((type) => (
             <option value={type}>{type}</option>
           ))}
         </select>
-        <p class="mt-1 min-h-5 text-xs text-red-700" data-error="propertyType"></p>
+        <p class="field-error" data-error="propertyType"></p>
       </div>
 
       <div class="md:col-span-2">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <label class="mb-1 block text-sm font-semibold" for="areaSqFt">Approximate area in sq ft <span class="font-normal text-slate-500">(optional — helps estimate quote)</span></label>
-          <div class="mb-1 flex flex-wrap gap-1.5">
-            {[
-              ['Up to 1,000', '900'],
-              ['1,500 sq ft', '1500'],
-              ['3,000 sq ft', '3000'],
-              ['6,000+ sq ft', '6000']
-            ].map(([label, val]) => (
-              <button type="button" class="area-chip rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-medium text-slate-700 transition hover:border-green-700 hover:bg-mint hover:text-green-900" data-area={val}>{label}</button>
-            ))}
-          </div>
+        <label class="field-label" for="areaSqFt">Approximate area in sq ft <span class="field-hint">(optional — helps estimate quote)</span></label>
+        <input class="field" id="areaSqFt" name="areaSqFt" type="number" min="1" max="1000000" inputmode="numeric" placeholder="e.g. 1200" />
+        <div class="mt-2.5 flex flex-wrap items-center gap-1.5">
+          <span class="mr-1 text-xs text-ink-muted">Quick pick:</span>
+          {[
+            ['Up to 1,000', '900'],
+            ['1,500 sq ft', '1500'],
+            ['3,000 sq ft', '3000'],
+            ['6,000+ sq ft', '6000']
+          ].map(([label, val]) => (
+            <button type="button" class="area-chip chip" data-area={val}>{label}</button>
+          ))}
         </div>
-        <input class="w-full rounded-lg border border-slate-300 px-3 py-2.5" id="areaSqFt" name="areaSqFt" type="number" min="1" max="1000000" placeholder="e.g. 1200" />
-        <p class="mt-1 min-h-5 text-xs text-red-700" data-error="areaSqFt"></p>
+        <p class="field-error" data-error="areaSqFt"></p>
       </div>
 
       {showEstimator && (
-        <div id="estimate-banner" class="hidden rounded-xl border border-green-700/20 bg-mint/70 p-4 md:col-span-2" aria-live="polite">
-          <div class="flex flex-wrap items-center justify-between gap-2">
+        <div id="estimate-banner" class="relative mb-5 hidden overflow-hidden rounded-2xl bg-forest-900 p-6 text-white md:col-span-2" aria-live="polite">
+          <div class="bg-contour-dark pointer-events-none absolute inset-0" aria-hidden="true"></div>
+          <div class="relative flex flex-wrap items-end justify-between gap-4">
             <div>
-              <span class="text-xs font-semibold uppercase tracking-wide text-green-900">Indicative quote range</span>
-              <p id="estimate-range" class="mt-0.5 font-serif text-2xl font-bold text-green-950">INR 0 – INR 0</p>
+              <span class="text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-brass-200">Indicative quote range</span>
+              <p id="estimate-range" class="mt-2 font-serif text-[2.2rem] leading-none text-white">INR 0 – INR 0</p>
             </div>
-            <span id="estimate-basis" class="rounded-full bg-white px-3 py-1 text-xs font-semibold text-green-900"></span>
+            <span id="estimate-basis" class="rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold text-white/85 ring-1 ring-inset ring-white/15"></span>
           </div>
-          <p id="estimate-note" class="mt-1.5 text-xs text-slate-700"></p>
-          <p class="mt-1 text-[11px] text-slate-500">Ballpark estimate only. Final written quotation is confirmed after reviewing infestation scope.</p>
+          <p id="estimate-note" class="relative mt-4 text-sm text-white/75"></p>
+          <p class="relative mt-1.5 text-xs text-white/50">Ballpark estimate only. Final written quotation is confirmed after reviewing infestation scope.</p>
         </div>
       )}
+    </fieldset>
 
+    <fieldset class="mt-6 grid gap-x-5 gap-y-1 border-t border-line pt-8 md:grid-cols-2">
+      <legend class="sr-only">Contact details</legend>
+      <p class="mb-5 flex items-center gap-3 text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-brass-600 md:col-span-2" aria-hidden="true"><span class="grid h-6 w-6 place-items-center rounded-full bg-brass-50 font-serif text-sm normal-case tracking-normal text-brass-700 ring-1 ring-brass-100">2</span> Contact details</p>
       <div>
-        <label class="mb-1 block text-sm font-semibold" for="name">Full name *</label>
-        <input class="w-full rounded-lg border border-slate-300 px-3 py-2.5" id="name" name="name" autocomplete="name" placeholder="e.g. Aarav Sharma" />
-        <p class="mt-1 min-h-5 text-xs text-red-700" data-error="name"></p>
+        <label class="field-label" for="name">Full name *</label>
+        <input class="field" id="name" name="name" autocomplete="name" placeholder="e.g. Aarav Sharma" />
+        <p class="field-error" data-error="name"></p>
       </div>
 
       <div>
-        <label class="mb-1 block text-sm font-semibold" for="phone">Mobile number *</label>
-        <input class="w-full rounded-lg border border-slate-300 px-3 py-2.5" id="phone" name="phone" inputmode="tel" maxlength="15" autocomplete="tel" placeholder="10-digit mobile (e.g. 9810012345)" />
-        <p class="mt-1 min-h-5 text-xs text-red-700" data-error="phone"></p>
+        <label class="field-label" for="phone">Mobile number *</label>
+        <input class="field" id="phone" name="phone" inputmode="tel" maxlength="15" autocomplete="tel" placeholder="10-digit mobile (e.g. 9810012345)" />
+        <p class="field-error" data-error="phone"></p>
       </div>
 
       <div>
-        <label class="mb-1 block text-sm font-semibold" for="email">Email <span id="email-hint" class="font-normal text-slate-500">(recommended for PDF quote)</span></label>
-        <input class="w-full rounded-lg border border-slate-300 px-3 py-2.5" id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" />
-        <p class="mt-1 min-h-5 text-xs text-red-700" data-error="email"></p>
+        <label class="field-label" for="email">Email <span id="email-hint" class="field-hint">(recommended for PDF quote)</span></label>
+        <input class="field" id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" />
+        <p class="field-error" data-error="email"></p>
       </div>
 
       <div>
-        <label class="mb-1 block text-sm font-semibold" for="city">City *</label>
-        <select class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5" id="city" name="city">
+        <label class="field-label" for="city">City *</label>
+        <select class="field" id="city" name="city">
           <option value="">Select city</option>
           {['Delhi', 'Gurugram', 'Noida', 'Greater Noida', 'Ghaziabad', 'Faridabad'].map((city) => (
             <option value={city}>{city}</option>
           ))}
         </select>
-        <p class="mt-1 min-h-5 text-xs text-red-700" data-error="city"></p>
+        <p class="field-error" data-error="city"></p>
       </div>
 
       <div class="md:col-span-2">
-        <label class="mb-1 block text-sm font-semibold" for="address">Property address *</label>
-        <input class="w-full rounded-lg border border-slate-300 px-3 py-2.5" id="address" name="address" autocomplete="street-address" placeholder="House / Flat / Plot no., Sector / Locality" />
-        <p class="mt-1 min-h-5 text-xs text-red-700" data-error="address"></p>
+        <label class="field-label" for="address">Property address *</label>
+        <input class="field" id="address" name="address" autocomplete="street-address" placeholder="House / Flat / Plot no., Sector / Locality" />
+        <p class="field-error" data-error="address"></p>
       </div>
+    </fieldset>
 
+    <fieldset class="mt-6 grid gap-x-5 gap-y-1 border-t border-line pt-8 md:grid-cols-2">
+      <legend class="sr-only">Visit details</legend>
+      <p class="mb-5 flex items-center gap-3 text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-brass-600 md:col-span-2" aria-hidden="true"><span class="grid h-6 w-6 place-items-center rounded-full bg-brass-50 font-serif text-sm normal-case tracking-normal text-brass-700 ring-1 ring-brass-100">3</span> Visit &amp; details</p>
       <div>
-        <div class="flex items-center justify-between gap-2">
-          <label class="mb-1 block text-sm font-semibold" for="preferredDate">Preferred date *</label>
-          <div class="mb-1 flex gap-1.5">
-            <button type="button" class="date-chip rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-medium text-slate-700 hover:border-green-700 hover:bg-mint" data-offset="0">Today</button>
-            <button type="button" class="date-chip rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-medium text-slate-700 hover:border-green-700 hover:bg-mint" data-offset="1">Tomorrow</button>
+        <div class="flex items-end justify-between gap-2">
+          <label class="field-label" for="preferredDate">Preferred date *</label>
+          <div class="mb-1.5 flex gap-1.5">
+            <button type="button" class="date-chip chip" data-offset="0">Today</button>
+            <button type="button" class="date-chip chip" data-offset="1">Tomorrow</button>
           </div>
         </div>
-        <input class="w-full rounded-lg border border-slate-300 px-3 py-2.5" id="preferredDate" name="preferredDate" type="date" />
-        <p class="mt-1 min-h-5 text-xs text-red-700" data-error="preferredDate"></p>
+        <input class="field" id="preferredDate" name="preferredDate" type="date" />
+        <p class="field-error" data-error="preferredDate"></p>
       </div>
 
       <div>
-        <label class="mb-1 block text-sm font-semibold" for="preferredTime">Preferred time slot *</label>
-        <select class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5" id="preferredTime" name="preferredTime">
+        <label class="field-label" for="preferredTime">Preferred time slot *</label>
+        <select class="field" id="preferredTime" name="preferredTime">
           <option value="">Select time</option>
           {['8:00 AM – 10:00 AM', '10:00 AM – 12:00 PM', '12:00 PM – 3:00 PM', '3:00 PM – 6:00 PM'].map((time) => (
             <option value={time}>{time}</option>
           ))}
         </select>
-        <p class="mt-1 min-h-5 text-xs text-red-700" data-error="preferredTime"></p>
+        <p class="field-error" data-error="preferredTime"></p>
       </div>
 
       <div class="md:col-span-2">
-        <label class="mb-1 block text-sm font-semibold" for="photo">Photo of pest activity <span class="font-normal text-slate-500">(optional, JPEG/PNG/WebP under 3 MB)</span></label>
-        <input class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm file:mr-3 file:rounded-full file:border-0 file:bg-mint file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-green-900" id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" />
-        <div id="photo-preview-wrap" class="mt-2 hidden items-center gap-3 rounded-lg border border-slate-200 bg-slate-50 p-2.5">
-          <img id="photo-preview" src="" alt="Selected pest photo preview" class="h-14 w-14 rounded-md object-cover" />
-          <div class="flex-1 text-xs text-slate-600" id="photo-status"></div>
-          <button id="remove-photo" type="button" class="rounded-full border border-slate-300 bg-white px-3 py-1 text-xs font-semibold text-slate-700 hover:bg-red-50 hover:text-red-700">Remove</button>
+        <label class="field-label" for="photo">Photo of pest activity <span class="field-hint">(optional, JPEG/PNG/WebP under 3 MB)</span></label>
+        <input class="peer sr-only" id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" />
+        <label for="photo" aria-hidden="true" class="peer-focus-visible:ring-4 peer-focus-visible:ring-forest-200 flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-forest-300 bg-forest-50/40 px-6 py-6 text-center transition hover:border-forest-500 hover:bg-forest-50">
+          <span class="grid h-11 w-11 place-items-center rounded-full bg-white text-forest-700 shadow-card"><Icon name="camera" class="h-5 w-5" /></span>
+          <span class="text-sm font-semibold text-forest-800">Tap to add a photo</span>
+          <span class="text-xs text-ink-muted">Helps our technician come prepared</span>
+        </label>
+        <div id="photo-preview-wrap" class="mt-3 hidden items-center gap-4 rounded-2xl border border-line bg-paper p-3">
+          <img id="photo-preview" src="" alt="Selected pest photo preview" class="h-16 w-16 rounded-xl object-cover" />
+          <div class="flex-1 text-xs text-ink-muted" id="photo-status"></div>
+          <button id="remove-photo" type="button" class="rounded-full border border-line bg-white px-3.5 py-1.5 text-xs font-semibold text-ink-soft transition hover:border-red-200 hover:bg-red-50 hover:text-red-700">Remove</button>
         </div>
-        <p id="photo-error" class="mt-1 min-h-5 text-xs text-red-700" data-error="photo"></p>
+        <p id="photo-error" class="field-error" data-error="photo"></p>
       </div>
 
       <div class="md:col-span-2">
-        <label class="mb-1 block text-sm font-semibold" for="notes">Problem details / notes</label>
-        <textarea class="w-full rounded-lg border border-slate-300 px-3 py-2.5" id="notes" name="notes" rows="3" placeholder="Tell us where you noticed pests, how long it has been going on, or any special instructions (kids/pets, timing)."></textarea>
+        <label class="field-label" for="notes">Problem details / notes</label>
+        <textarea class="field min-h-[120px] resize-y" id="notes" name="notes" rows="4" placeholder="Tell us where you noticed pests, how long it has been going on, or any special instructions (kids/pets, timing)."></textarea>
       </div>
 
       <div class="hidden" aria-hidden="true">
         <label for="website">Website</label>
         <input id="website" name="website" tabindex="-1" autocomplete="off" />
       </div>
-    </div>
+    </fieldset>
 
-    <p id="form-status" class="mt-2 min-h-6 text-sm" role="status" aria-live="polite"></p>
-    <button id="submit-button" type="submit" class="mt-2 w-full rounded-full bg-green-700 px-6 py-3.5 font-semibold text-white shadow-lg shadow-green-700/15 transition hover:bg-green-900 disabled:cursor-not-allowed disabled:opacity-60">
+    <p id="form-status" class="mt-6 min-h-6 text-sm" role="status" aria-live="polite"></p>
+    <button id="submit-button" type="submit" class="btn btn-primary mt-2 min-h-[56px] w-full text-base disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0">
       {defaultRequestType === 'quote' ? 'Request my quote' : 'Book free inspection'}
     </button>
+    <p class="mt-4 flex items-center justify-center gap-2 text-center text-xs text-ink-muted"><Icon name="shield" class="h-3.5 w-3.5 text-forest-600" /> Your details are sent securely to our team.</p>
   </form>
 </section>
 
@@ -234,9 +250,11 @@ const serviceOptions = services.map((s) => ({ slug: s.slug, name: s.name }));
     requestTypeInput.value = intent;
     document.querySelectorAll('.intent-toggle').forEach((btn) => {
       const active = (btn as HTMLElement).dataset.intent === intent;
-      btn.classList.toggle('bg-green-700', active);
+      btn.classList.toggle('bg-forest-800', active);
       btn.classList.toggle('text-white', active);
-      btn.classList.toggle('text-slate-600', !active);
+      btn.classList.toggle('shadow-card', active);
+      btn.classList.toggle('text-ink-muted', !active);
+      btn.setAttribute('aria-pressed', String(active));
     });
     if (submitButton && !submitButton.disabled) {
       submitButton.textContent = intent === 'quote' ? 'Request my quote' : 'Book free inspection';
@@ -446,7 +464,7 @@ const serviceOptions = services.map((s) => ({ slug: s.slug, name: s.name }));
     if (!result.valid) {
       applyFieldErrors(result.errors);
       status.textContent = 'Please correct the highlighted fields above.';
-      status.className = 'mt-2 min-h-6 text-sm text-red-700';
+      status.className = 'mt-6 min-h-6 text-sm font-medium text-red-700';
       const firstInvalid = form.querySelector('[aria-invalid="true"]') as HTMLElement | null;
       firstInvalid?.focus();
       return;
@@ -455,7 +473,7 @@ const serviceOptions = services.map((s) => ({ slug: s.slug, name: s.name }));
     submitButton.disabled = true;
     submitButton.textContent = 'Submitting request…';
     status.textContent = '';
-    status.className = 'mt-2 min-h-6 text-sm text-slate-600';
+    status.className = 'mt-6 min-h-6 text-sm text-ink-muted';
 
     try {
       const response = await submitEnquiry(payload);
@@ -476,7 +494,7 @@ const serviceOptions = services.map((s) => ({ slug: s.slug, name: s.name }));
       if (serverFieldErrors && typeof serverFieldErrors === 'object') {
         applyFieldErrors(serverFieldErrors);
       }
-      status.className = 'mt-2 min-h-6 text-sm text-red-700';
+      status.className = 'mt-6 min-h-6 text-sm font-medium text-red-700';
       status.textContent = formatFirebaseError(error, 'The request could not be submitted.');
     } finally {
       submitButton.disabled = false;

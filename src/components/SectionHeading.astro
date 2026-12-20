@@ -1,0 +1,20 @@
+---
+interface Props {
+  eyebrow?: string;
+  title: string;
+  lead?: string;
+  tone?: 'dark' | 'light';
+  id?: string;
+}
+
+const { eyebrow, title, lead, tone = 'dark', id } = Astro.props;
+const light = tone === 'light';
+---
+<div class="flex flex-col justify-between gap-8 md:flex-row md:items-end" data-reveal>
+  <div class="max-w-2xl">
+    {eyebrow && <span class:list={['eyebrow', light && 'eyebrow-light']}>{eyebrow}</span>}
+    <h2 id={id} class:list={['mt-4 text-display-md', light ? 'text-white' : 'text-ink']}>{title}</h2>
+    {lead && <p class:list={['mt-5 max-w-xl text-[1.05rem] leading-relaxed', light ? 'text-white/70' : 'text-ink-muted']}>{lead}</p>}
+  </div>
+  <slot />
+</div>

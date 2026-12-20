@@ -2,6 +2,9 @@
 import BaseLayout from '@layouts/BaseLayout.astro';
 import Header from '@components/Header.astro';
 import Footer from '@components/Footer.astro';
+import Icon from '@components/Icon.astro';
+import SectionHeading from '@components/SectionHeading.astro';
+import CtaBand from '@components/CtaBand.astro';
 import {
   defaultSiteSettings,
   defaultServices,
@@ -9,15 +12,33 @@ import {
   defaultProcessSteps,
   defaultTestimonials
 } from '@data/siteDefaults';
+import {
+  renderCheckItem,
+  renderIndustryCard,
+  renderProcessStep,
+  renderServiceCard,
+  renderTestimonialCard
+} from '../lib/cards';
 
-const phone = import.meta.env.PUBLIC_PHONE;
 const whatsapp = import.meta.env.PUBLIC_WHATSAPP;
-const callHref = phone ? `tel:${phone.replace(/[^+\d]/g, '')}` : '/contact';
 const whatsappHref = whatsapp
   ? `https://wa.me/${whatsapp.replace(/[^\d]/g, '')}?text=${encodeURIComponent('Hello, I need pest control service.')}`
   : '/contact';
 
 const s = defaultSiteSettings;
+
+const findings = [
+  ['Entry points mapped', 'Kitchen, drains and balcony', 'map-pin'],
+  ['Pest species identified', 'Species and activity confirmed', 'scan-search'],
+  ['Safe treatment selected', 'Targeted where it is needed', 'leaf'],
+  ['Written quote & warranty', 'Clear scope before work begins', 'file-check']
+];
+
+const promises = [
+  ['scan-search', 'Diagnosis before treatment', 'We find where pests enter and breed, so the problem does not simply return.'],
+  ['leaf', 'Low-odour, targeted methods', 'Products are applied only where they are needed, with clear safety guidance for families.'],
+  ['file-check', 'Everything in writing', 'Itemised quotes, service reports and warranty terms before any work begins.']
+];
 ---
 <BaseLayout
   title="Pest Control in Delhi NCR | Indian Pest Control"
@@ -26,160 +47,177 @@ const s = defaultSiteSettings;
   <Header />
 
   <main id="main-content">
-    <section class="overflow-hidden border-b border-slate-100 bg-[radial-gradient(circle_at_82%_10%,#eaf2fa,transparent_34%),radial-gradient(circle_at_12%_100%,#eaf4ef,transparent_34%)]">
-      <div class="mx-auto grid max-w-[1180px] items-center gap-12 px-[22px] py-16 md:py-20 lg:grid-cols-[1.15fr_.85fr]">
-        <div>
-          <span class="inline-flex rounded-full border border-slate-200 bg-white px-4 py-1.5 text-sm font-semibold text-green-700" data-site-text="heroBadge">{s.heroBadge}</span>
-          <h1 class="mt-5 max-w-3xl text-[clamp(2.5rem,6vw,4.3rem)] font-bold leading-[1.02] text-ink" data-site-text="heroTitle">{s.heroTitle}</h1>
-          <p class="mt-5 max-w-2xl text-lg leading-8 text-slate-600" data-site-text="heroSubtitle">{s.heroSubtitle}</p>
-          <div class="mt-7 flex flex-wrap gap-3">
-            <a href="/quote" class="inline-flex items-center rounded-full bg-green-700 px-6 py-3.5 font-semibold text-white shadow-lg shadow-green-700/15 transition hover:-translate-y-0.5 hover:bg-green-900" data-site-text="heroPrimaryCta">{s.heroPrimaryCta}</a>
-            <a href="/contact?intent=inspection" class="inline-flex items-center rounded-full border border-blue-700 px-6 py-3.5 font-semibold text-blue-700 transition hover:bg-blue-700 hover:text-white" data-site-text="heroSecondaryCta">{s.heroSecondaryCta}</a>
-            <a data-contact-wa data-wa-text="Hello, I need pest control service." href={whatsappHref} target={whatsapp ? '_blank' : undefined} rel="noopener" class="inline-flex items-center rounded-full bg-[#25d366] px-6 py-3.5 font-semibold text-[#053b1a] transition hover:brightness-95">💬 WhatsApp</a>
+    <!-- Hero -->
+    <section class="relative overflow-hidden bg-paper">
+      <div class="bg-contour pointer-events-none absolute inset-0" aria-hidden="true"></div>
+      <div class="pointer-events-none absolute -right-40 top-10 h-[520px] w-[520px] rounded-full bg-brass-100/70 blur-3xl" aria-hidden="true"></div>
+      <div class="pointer-events-none absolute -left-40 bottom-0 h-[420px] w-[420px] rounded-full bg-forest-100/70 blur-3xl" aria-hidden="true"></div>
+
+      <div class="container-site relative grid items-center gap-14 pb-20 pt-12 md:pb-28 md:pt-20 lg:grid-cols-[1.12fr_0.88fr] lg:gap-16">
+        <div data-reveal>
+          <span class="inline-flex items-center gap-2.5 rounded-full border border-line bg-white/70 py-1.5 pl-2 pr-4 text-[0.8rem] font-semibold text-forest-800 shadow-card backdrop-blur">
+            <span class="grid h-6 w-6 place-items-center rounded-full bg-forest-800 text-brass-200"><Icon name="award" class="h-3.5 w-3.5" strokeWidth={2} /></span>
+            <span data-site-text="heroBadge">{s.heroBadge}</span>
+          </span>
+          <h1 class="mt-7 max-w-[13ch] text-display-xl text-ink" data-site-text="heroTitle">{s.heroTitle}</h1>
+          <p class="mt-7 max-w-xl text-lg leading-relaxed text-ink-muted md:text-[1.15rem]" data-site-text="heroSubtitle">{s.heroSubtitle}</p>
+
+          <div class="mt-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <a href="/quote" class="btn btn-primary"><span data-site-text="heroPrimaryCta">{s.heroPrimaryCta}</span> <Icon name="arrow-right" class="h-4 w-4" strokeWidth={2} /></a>
+            <a href="/contact?intent=inspection" class="btn btn-secondary" data-site-text="heroSecondaryCta">{s.heroSecondaryCta}</a>
+            <a data-contact-wa data-wa-text="Hello, I need pest control service." href={whatsappHref} target={whatsapp ? '_blank' : undefined} rel="noopener" class="btn btn-whatsapp max-sm:hidden"><Icon name="message-circle" class="h-4 w-4" /> WhatsApp us</a>
           </div>
-          <div class="mt-8 flex flex-wrap gap-8 text-sm text-slate-600">
-            <span><strong class="block font-serif text-3xl text-ink" data-site-text="yearsStat">{s.yearsStat}</strong> years of service</span>
-            <span><strong class="block font-serif text-3xl text-ink" data-site-text="establishedYear">{s.establishedYear}</strong> established</span>
-            <span><strong class="block font-serif text-3xl text-ink" data-site-text="coverageStat">{s.coverageStat}</strong> coverage</span>
-          </div>
+
+          <dl class="mt-14 grid max-w-xl grid-cols-3 divide-x divide-line border-t border-line pt-8">
+            <div class="pr-4">
+              <dt class="text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-ink-muted sm:text-xs sm:tracking-[0.14em]">Years of service</dt>
+              <dd class="mt-2 whitespace-nowrap font-serif text-[1.6rem] leading-none text-ink sm:text-[2.4rem]" data-site-text="yearsStat">{s.yearsStat}</dd>
+            </div>
+            <div class="px-4 sm:px-6">
+              <dt class="text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-ink-muted sm:text-xs sm:tracking-[0.14em]">Established</dt>
+              <dd class="mt-2 whitespace-nowrap font-serif text-[1.6rem] leading-none text-ink sm:text-[2.4rem]" data-site-text="establishedYear">{s.establishedYear}</dd>
+            </div>
+            <div class="pl-4 sm:pl-6">
+              <dt class="text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-ink-muted sm:text-xs sm:tracking-[0.14em]">Coverage</dt>
+              <dd class="mt-2 whitespace-nowrap font-serif text-[1.6rem] leading-none text-ink sm:text-[2.4rem]" data-site-text="coverageStat">{s.coverageStat}</dd>
+            </div>
+          </dl>
         </div>
 
-        <aside class="relative rounded-[22px] border border-slate-200 bg-white p-6 shadow-[0_30px_60px_-20px_rgba(11,79,134,.30)]" aria-label="Inspection process overview">
-          <h2 class="flex items-center justify-between text-xl"><span>Inspection & quote</span><span class="rounded-full bg-mint px-3 py-1 font-sans text-xs font-semibold text-green-700">Clear next steps</span></h2>
-          <ol class="mt-4 divide-y divide-slate-200">
-            {[
-              ['Entry points mapped', 'Kitchen, drains and balcony'],
-              ['Pest species identified', 'Species and activity confirmed'],
-              ['Safe treatment selected', 'Targeted where it is needed'],
-              ['Written quote & warranty', 'Clear scope before work begins']
-            ].map(([title, detail]) => (
-              <li class="flex items-center gap-3 py-3.5">
-                <span class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-green-700 text-sm text-white">✓</span>
-                <span><strong class="block text-sm">{title}</strong><small class="text-slate-500">{detail}</small></span>
-              </li>
-            ))}
-          </ol>
-        </aside>
-      </div>
-    </section>
-
-    <section class="py-16 md:py-20">
-      <div class="mx-auto max-w-[1180px] px-[22px]">
-        <div class="grid items-center gap-12 lg:grid-cols-2">
-          <div>
-            <h2 class="text-[clamp(1.9rem,4vw,2.6rem)] font-bold" data-site-text="aboutHeading">{s.aboutHeading}</h2>
-            <p class="mt-4 max-w-xl leading-7 text-slate-600" data-site-text="aboutBody">{s.aboutBody}</p>
-            <ul class="mt-6 space-y-3 text-slate-700" data-site-bullets>
-              {s.aboutPoints.map((pt) => (
-                <li class="flex gap-3"><span class="text-green-700">✓</span>{pt}</li>
-              ))}
-            </ul>
-          </div>
-          <div class="rounded-[24px] bg-gradient-to-br from-green-900 to-blue-700 px-8 py-12 text-center text-white">
-            <strong class="block font-serif text-7xl leading-none" data-site-text="yearsStat">{s.yearsStat}</strong>
-            <span class="mt-3 block text-white/80">years of pest management experience<br />Established <span data-site-text="establishedYear">{s.establishedYear}</span></span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="bg-mint py-16 md:py-20">
-      <div class="mx-auto max-w-[1180px] px-[22px]">
-        <div class="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h2 class="text-[clamp(1.9rem,4vw,2.6rem)] font-bold">Services for every pest.</h2>
-            <p class="mt-3 max-w-xl text-slate-600">Choose a service to view treatment details or request an instant quote.</p>
-          </div>
-          <a href="/quote" class="rounded-full bg-green-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-green-900">Get a custom quote →</a>
-        </div>
-        <div id="home-services-grid" class="mt-9 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {defaultServices.map((service) => (
-            <article class="flex flex-col rounded-[14px] border border-slate-200 bg-white p-6 transition hover:-translate-y-1 hover:border-green-700 hover:shadow-xl">
-              <div class="mb-4 grid h-14 w-14 place-items-center rounded-[14px] bg-mint text-3xl">{service.icon}</div>
-              <h3 class="text-lg font-bold">{service.name}</h3>
-              <p class="mt-2 flex-1 text-sm leading-6 text-slate-600">{service.summary}</p>
-              <div class="mt-4 flex items-center justify-between gap-2 border-t border-slate-100 pt-3 text-sm font-semibold">
-                <a class="text-blue-700 hover:underline" href={`/services/${service.slug}`}>Details →</a>
-                <a class="text-green-700 hover:underline" href={`/quote?service=${service.slug}`}>Get quote</a>
+        <!-- Inspection report visual -->
+        <div class="relative mx-auto w-full max-w-[480px] lg:mx-0 lg:justify-self-end" data-reveal style="--reveal-delay:150ms">
+          <div class="absolute -inset-4 -z-10 rounded-[36px] border border-forest-200/60 sm:-inset-6" aria-hidden="true"></div>
+          <aside class="relative overflow-hidden rounded-[28px] border border-line bg-white shadow-float" aria-label="Inspection process overview">
+            <div class="relative overflow-hidden bg-forest-900 px-7 pb-7 pt-6 text-white">
+              <div class="bg-contour-dark pointer-events-none absolute inset-0" aria-hidden="true"></div>
+              <div class="relative flex items-center justify-between text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-brass-200">
+                <span>Site inspection report</span>
+                <span class="rounded-full bg-white/10 px-2.5 py-1 tracking-[0.12em] text-white/80">4 checks</span>
               </div>
-            </article>
-          ))}
+              <h2 class="relative mt-5 font-serif text-[2rem] leading-none text-white">Inspection &amp; quote</h2>
+              <p class="relative mt-2 text-sm text-white/65">Clear next steps, before any treatment begins.</p>
+            </div>
+            <ol class="divide-y divide-line px-7">
+              {findings.map(([title, detail, iconName]) => (
+                <li class="flex items-center gap-4 py-4">
+                  <span class="icon-tile h-10 w-10 rounded-lg"><Icon name={iconName} class="h-[18px] w-[18px]" /></span>
+                  <span class="flex-1"><strong class="block text-[0.92rem] font-semibold text-ink">{title}</strong><small class="text-[0.82rem] text-ink-muted">{detail}</small></span>
+                  <span class="grid h-6 w-6 place-items-center rounded-full bg-forest-800 text-white"><Icon name="check" class="h-3.5 w-3.5" strokeWidth={3} /></span>
+                </li>
+              ))}
+            </ol>
+            <div class="flex items-center justify-between gap-4 border-t border-line bg-paper px-7 py-5">
+              <span class="inline-flex items-center gap-2 text-sm font-semibold text-forest-800"><span class="relative flex h-2.5 w-2.5"><span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-forest-500 opacity-60 motion-reduce:hidden"></span><span class="relative inline-flex h-2.5 w-2.5 rounded-full bg-forest-600"></span></span> Property protected</span>
+              <span class="text-xs font-medium text-ink-muted">Follow-up visit scheduled</span>
+            </div>
+          </aside>
+          <div class="absolute left-6 top-full -mt-3 hidden animate-float items-center gap-3 rounded-2xl border border-line bg-white/95 px-4 py-3 shadow-lift backdrop-blur sm:-left-10 sm:flex" aria-hidden="true">
+            <span class="grid h-9 w-9 place-items-center rounded-full bg-brass-50 text-brass-600 ring-1 ring-brass-100"><Icon name="leaf" class="h-4 w-4" /></span>
+            <span class="text-left"><strong class="block text-[0.82rem] font-semibold text-ink">Low-odour options</strong><span class="text-[0.72rem] text-ink-muted">Safe for occupied homes</span></span>
+          </div>
         </div>
       </div>
     </section>
 
-    <section class="py-16 md:py-20">
-      <div class="mx-auto max-w-[1180px] px-[22px]">
-        <h2 class="text-[clamp(1.9rem,4vw,2.6rem)] font-bold">Industries we serve.</h2>
-        <p class="mb-9 mt-3 max-w-xl text-slate-600">Every property has different risks and compliance needs.</p>
-        <div id="home-industries-grid" class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {defaultIndustries.map((ind) => (
-            <article class="rounded-[14px] border border-slate-200 p-6">
-              <div class="mb-4 grid h-14 w-14 place-items-center rounded-[14px] bg-mint text-3xl">{ind.icon}</div>
-              <h3 class="text-lg font-bold">{ind.name}</h3>
-              <p class="mt-2 text-sm leading-6 text-slate-600">{ind.description}</p>
-            </article>
-          ))}
+    <!-- Promise strip -->
+    <section class="border-y border-line bg-white" aria-label="Our approach">
+      <div class="container-site grid divide-y divide-line md:grid-cols-3 md:divide-x md:divide-y-0">
+        {promises.map(([iconName, title, text], i) => (
+          <div class="flex gap-5 py-8 md:px-8 md:first:pl-0 md:last:pr-0" data-reveal style={`--reveal-delay:${i * 100}ms`}>
+            <span class="mt-0.5 text-brass-500"><Icon name={iconName} class="h-7 w-7" strokeWidth={1.3} /></span>
+            <div>
+              <h2 class="font-sans text-base font-semibold text-ink">{title}</h2>
+              <p class="mt-1.5 text-[0.92rem] leading-relaxed text-ink-muted">{text}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Services -->
+    <section class="bg-paper py-20 md:py-28" aria-labelledby="services-heading">
+      <div class="container-site">
+        <SectionHeading id="services-heading" eyebrow="Our services" title="Treatments, matched to the pest." lead="Every plan starts with identifying the species and its source. Choose a service to see what is included, or request a quote in minutes.">
+          <a href="/services" class="link-arrow shrink-0">View all services <Icon name="arrow-right" class="h-4 w-4" strokeWidth={1.8} /></a>
+        </SectionHeading>
+        <div id="home-services-grid" class="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4" data-reveal>
+          {defaultServices.map((service) => <Fragment set:html={renderServiceCard(service)} />)}
         </div>
       </div>
     </section>
 
-    <section class="bg-sky py-16 md:py-20">
-      <div class="mx-auto grid max-w-[1180px] gap-12 px-[22px] lg:grid-cols-2 lg:items-center">
-        <div>
-          <h2 class="text-[clamp(1.9rem,4vw,2.6rem)] font-bold">Integrated Pest Management.</h2>
-          <p class="mt-4 max-w-xl leading-7 text-slate-600">We diagnose first, then use the least intervention needed. Prevention and monitoring are part of the plan, not an afterthought.</p>
-          <a href="/process" class="mt-7 inline-flex rounded-full bg-green-700 px-6 py-3 font-semibold text-white hover:bg-green-900">View our process</a>
+    <!-- About -->
+    <section class="bg-white py-20 md:py-28" aria-labelledby="about-heading">
+      <div class="container-site grid items-center gap-14 lg:grid-cols-[0.95fr_1.05fr] lg:gap-20">
+        <div class="relative" data-reveal>
+          <div class="relative overflow-hidden rounded-[28px] bg-forest-900 p-10 text-white shadow-float md:p-14">
+            <div class="bg-contour-dark pointer-events-none absolute inset-0" aria-hidden="true"></div>
+            <div class="relative">
+              <span class="eyebrow eyebrow-light">Since <span data-site-text="establishedYear">{s.establishedYear}</span></span>
+              <strong class="mt-8 block font-serif text-[clamp(5rem,12vw,8.5rem)] font-normal leading-[0.85] text-white" data-site-text="yearsStat">{s.yearsStat}</strong>
+              <span class="mt-4 block max-w-[16rem] text-lg leading-snug text-white/75">years of pest management experience across Delhi NCR</span>
+              <div class="mt-10 grid grid-cols-2 gap-6 border-t border-white/10 pt-8 text-sm">
+                <div><Icon name="users" class="h-5 w-5 text-brass-300" /><p class="mt-2 text-white/75">Trained, uniformed technicians</p></div>
+                <div><Icon name="clipboard-check" class="h-5 w-5 text-brass-300" /><p class="mt-2 text-white/75">Documented service reports</p></div>
+              </div>
+            </div>
+          </div>
         </div>
-        <ol id="home-process-list" class="grid gap-3">
-          {defaultProcessSteps.slice(0, 4).map((step) => (
-            <li class="flex gap-4 rounded-[14px] border border-slate-200 bg-white p-5">
-              <span class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-green-700 font-serif text-lg font-bold text-white">{step.step}</span>
-              <div><h3 class="text-lg font-bold">{step.title}</h3><p class="mt-1 text-sm text-slate-600">{step.description}</p></div>
-            </li>
-          ))}
+        <div data-reveal style="--reveal-delay:120ms">
+          <span class="eyebrow">About us</span>
+          <h2 id="about-heading" class="mt-4 text-display-md text-ink" data-site-text="aboutHeading">{s.aboutHeading}</h2>
+          <p class="mt-6 max-w-xl text-[1.05rem] leading-relaxed text-ink-muted" data-site-text="aboutBody">{s.aboutBody}</p>
+          <ul class="mt-8 space-y-4 text-ink-soft" data-site-bullets>
+            {s.aboutPoints.map((pt) => <Fragment set:html={renderCheckItem(pt)} />)}
+          </ul>
+          <a href="/about" class="link-arrow mt-10">More about our team <Icon name="arrow-right" class="h-4 w-4" strokeWidth={1.8} /></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Process -->
+    <section class="relative overflow-hidden bg-forest-950 py-20 text-white md:py-28" aria-labelledby="process-heading">
+      <div class="bg-contour-dark pointer-events-none absolute inset-0" aria-hidden="true"></div>
+      <div class="container-site relative">
+        <SectionHeading id="process-heading" tone="light" eyebrow="Integrated Pest Management" title="Diagnose first. Treat precisely." lead="We use the least intervention needed. Prevention and monitoring are part of the plan, not an afterthought.">
+          <a href="/process" class="btn btn-ghost-light shrink-0">View our process</a>
+        </SectionHeading>
+        <ol id="home-process-list" class="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-5" data-reveal>
+          {defaultProcessSteps.map((step, i) => <Fragment set:html={renderProcessStep(step, i)} />)}
         </ol>
       </div>
     </section>
 
-    <section id="testimonials" class="border-b border-slate-100 py-16 md:py-20">
-      <div class="mx-auto max-w-[1180px] px-[22px]">
-        <h2 class="text-[clamp(1.9rem,4vw,2.6rem)] font-bold">What customers say.</h2>
-        <p class="mb-9 mt-3 max-w-xl text-slate-600">Feedback from homes, clinics, and workplaces across Delhi NCR.</p>
-        <div id="home-testimonials-grid" class="grid gap-5 md:grid-cols-3">
-          {defaultTestimonials.map((t) => (
-            <article class="rounded-[14px] border border-slate-200 bg-white p-6">
-              <div class="text-sm tracking-widest text-amber-500" aria-label={`${t.rating} out of 5 stars`}>{'★'.repeat(t.rating)}</div>
-              <p class="mt-3 font-serif text-base leading-7 text-ink">“{t.text}”</p>
-              <div class="mt-4 border-t border-slate-100 pt-3 text-sm">
-                <strong class="block text-ink">{t.name}</strong>
-                <span class="text-slate-500">{t.place}</span>
-              </div>
-            </article>
-          ))}
+    <!-- Industries -->
+    <section class="bg-paper py-20 md:py-28" aria-labelledby="industries-heading">
+      <div class="container-site">
+        <SectionHeading id="industries-heading" eyebrow="Industries we serve" title="Every property has its own risks." lead="From family flats to food plants, each programme is planned around access, hygiene and compliance needs.">
+          <a href="/industries" class="link-arrow shrink-0">Explore industries <Icon name="arrow-right" class="h-4 w-4" strokeWidth={1.8} /></a>
+        </SectionHeading>
+        <div id="home-industries-grid" class="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4" data-reveal>
+          {defaultIndustries.map((ind, i) => <Fragment set:html={renderIndustryCard(ind, i)} />)}
         </div>
       </div>
     </section>
 
-    <section class="py-16 md:py-20">
-      <div class="mx-auto flex max-w-[1180px] flex-col items-start justify-between gap-6 px-[22px] md:flex-row md:items-center">
-        <div>
-          <h2 class="text-[clamp(1.9rem,4vw,2.6rem)] font-bold" data-site-text="ctaHeading">{s.ctaHeading}</h2>
-          <p class="mt-3 text-slate-600" data-site-text="ctaSubtitle">{s.ctaSubtitle}</p>
-        </div>
-        <div class="flex flex-wrap gap-3">
-          <a href="/quote" class="rounded-full bg-green-700 px-6 py-3.5 font-semibold text-white hover:bg-green-900">Request a quote</a>
-          <a href="/contact?intent=inspection" class="rounded-full border border-green-700 px-6 py-3.5 font-semibold text-green-900 hover:bg-mint">Book inspection</a>
-          <a data-contact-call href={callHref} class="rounded-full border border-blue-700 px-6 py-3.5 font-semibold text-blue-700 hover:bg-blue-700 hover:text-white">Call now</a>
+    <!-- Testimonials -->
+    <section id="testimonials" class="border-t border-line bg-white py-20 md:py-28" aria-labelledby="testimonials-heading">
+      <div class="container-site">
+        <SectionHeading id="testimonials-heading" eyebrow="Customer stories" title="Trusted by homes, clinics and workplaces." lead="Feedback from customers across Delhi NCR." />
+        <div id="home-testimonials-grid" class="mt-14 grid gap-5 md:grid-cols-3" data-reveal>
+          {defaultTestimonials.map((t) => <Fragment set:html={renderTestimonialCard(t)} />)}
         </div>
       </div>
     </section>
+
+    <CtaBand />
   </main>
 
   <Footer />
 
   <script>
-    import { escapeHtml, fetchCmsCollection } from '../lib/publicContent';
+    import { fetchCmsCollection } from '../lib/publicContent';
+    import { renderIndustryCard, renderServiceCard, renderTestimonialCard } from '../lib/cards';
     import type { CmsServiceItem, IndustryItem, TestimonialItem } from '../data/siteDefaults';
 
     async function hydrateHomeSections() {
@@ -191,49 +229,17 @@ const s = defaultSiteSettings;
 
       const servicesGrid = document.querySelector('#home-services-grid');
       if (servicesGrid && services.length) {
-        servicesGrid.innerHTML = services.map((service) => {
-          const slug = encodeURIComponent(service.slug || service.name || '');
-          return `
-            <article class="flex flex-col rounded-[14px] border border-slate-200 bg-white p-6 transition hover:-translate-y-1 hover:border-green-700 hover:shadow-xl">
-              <div class="mb-4 grid h-14 w-14 place-items-center rounded-[14px] bg-mint text-3xl">${escapeHtml(service.icon || '🛡️')}</div>
-              <h3 class="text-lg font-bold">${escapeHtml(service.name)}</h3>
-              <p class="mt-2 flex-1 text-sm leading-6 text-slate-600">${escapeHtml(service.summary)}</p>
-              <div class="mt-4 flex items-center justify-between gap-2 border-t border-slate-100 pt-3 text-sm font-semibold">
-                <a class="text-blue-700 hover:underline" href="/services/${slug}">Details →</a>
-                <a class="text-green-700 hover:underline" href="/quote?service=${slug}">Get quote</a>
-              </div>
-            </article>
-          `;
-        }).join('');
+        servicesGrid.innerHTML = services.map((service) => renderServiceCard(service)).join('');
       }
 
       const industriesGrid = document.querySelector('#home-industries-grid');
       if (industriesGrid && industries.length) {
-        industriesGrid.innerHTML = industries.map((ind) => `
-          <article class="rounded-[14px] border border-slate-200 p-6">
-            <div class="mb-4 grid h-14 w-14 place-items-center rounded-[14px] bg-mint text-3xl">${escapeHtml(ind.icon || '🏢')}</div>
-            <h3 class="text-lg font-bold">${escapeHtml(ind.name)}</h3>
-            <p class="mt-2 text-sm leading-6 text-slate-600">${escapeHtml(ind.description)}</p>
-          </article>
-        `).join('');
+        industriesGrid.innerHTML = industries.map((ind, i) => renderIndustryCard(ind, i)).join('');
       }
 
       const testimonialsGrid = document.querySelector('#home-testimonials-grid');
       if (testimonialsGrid && testimonials.length) {
-        testimonialsGrid.innerHTML = testimonials.map((t) => {
-          const starsCount = Math.min(5, Math.max(1, Number(t.rating || 5)));
-          const stars = '★'.repeat(starsCount);
-          return `
-            <article class="rounded-[14px] border border-slate-200 bg-white p-6">
-              <div class="text-sm tracking-widest text-amber-500" aria-label="${starsCount} out of 5 stars">${stars}</div>
-              <p class="mt-3 font-serif text-base leading-7 text-ink">“${escapeHtml(t.text)}”</p>
-              <div class="mt-4 border-t border-slate-100 pt-3 text-sm">
-                <strong class="block text-ink">${escapeHtml(t.name)}</strong>
-                <span class="text-slate-500">${escapeHtml(t.place)}</span>
-              </div>
-            </article>
-          `;
-        }).join('');
+        testimonialsGrid.innerHTML = testimonials.map((t) => renderTestimonialCard(t)).join('');
       }
     }
 

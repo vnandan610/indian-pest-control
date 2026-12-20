@@ -2,39 +2,35 @@
 import BaseLayout from '@layouts/BaseLayout.astro';
 import Header from '@components/Header.astro';
 import Footer from '@components/Footer.astro';
+import PageHero from '@components/PageHero.astro';
+import CtaBand from '@components/CtaBand.astro';
 import { defaultIndustries } from '@data/siteDefaults';
+import { renderIndustryCard } from '../lib/cards';
 ---
 <BaseLayout title="Industries We Serve | Indian Pest Control" description="Pest management programmes for residential, commercial, industrial and institutional properties in Delhi NCR.">
   <Header />
-  <main id="main-content" class="mx-auto max-w-[1180px] px-[22px] py-16 md:py-20">
-    <h1 class="text-[clamp(2.4rem,5vw,4rem)] font-bold">Industries we serve.</h1>
-    <p class="mt-4 max-w-2xl text-lg text-slate-600">Practical pest control plans with scheduling and documentation suited to each property type.</p>
-    <div id="industries-grid" class="mt-10 grid gap-5 sm:grid-cols-2">
-      {defaultIndustries.map((ind) => (
-        <article class="rounded-[14px] border border-slate-200 p-6">
-          <div class="mb-3 text-3xl">{ind.icon}</div>
-          <h2 class="text-xl font-bold">{ind.name}</h2>
-          <p class="mt-2 text-slate-600">{ind.description}</p>
-        </article>
-      ))}
-    </div>
+  <main id="main-content">
+    <PageHero eyebrow="Industries" title="Industries we serve." lead="Practical pest control plans with scheduling and documentation suited to each property type." />
+    <section class="bg-paper py-16 md:py-24" aria-label="Industries">
+      <div class="container-site">
+        <div id="industries-grid" class="grid gap-5 sm:grid-cols-2" data-reveal>
+          {defaultIndustries.map((ind, i) => <Fragment set:html={renderIndustryCard(ind, i, 'h2')} />)}
+        </div>
+      </div>
+    </section>
+    <CtaBand />
   </main>
   <Footer />
 
   <script>
-    import { escapeHtml, fetchCmsCollection } from '../lib/publicContent';
+    import { fetchCmsCollection } from '../lib/publicContent';
+    import { renderIndustryCard } from '../lib/cards';
     import type { IndustryItem } from '../data/siteDefaults';
 
     void fetchCmsCollection<IndustryItem>('industries').then((items) => {
       const grid = document.querySelector('#industries-grid');
       if (!grid || !items.length) return;
-      grid.innerHTML = items.map((ind) => `
-        <article class="rounded-[14px] border border-slate-200 p-6">
-          <div class="mb-3 text-3xl">${escapeHtml(ind.icon || '🏢')}</div>
-          <h2 class="text-xl font-bold">${escapeHtml(ind.name)}</h2>
-          <p class="mt-2 text-slate-600">${escapeHtml(ind.description)}</p>
-        </article>
-      `).join('');
+      grid.innerHTML = items.map((ind, i) => renderIndustryCard(ind, i, 'h2')).join('');
     });
   </script>
 </BaseLayout>

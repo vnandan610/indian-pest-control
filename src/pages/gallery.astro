@@ -2,59 +2,38 @@
 import BaseLayout from '@layouts/BaseLayout.astro';
 import Header from '@components/Header.astro';
 import Footer from '@components/Footer.astro';
+import Icon from '@components/Icon.astro';
+import PageHero from '@components/PageHero.astro';
+import CtaBand from '@components/CtaBand.astro';
 import { defaultGalleryItems } from '@data/siteDefaults';
+import { renderGalleryItem } from '../lib/cards';
 ---
 <BaseLayout title="Our Work | Indian Pest Control" description="Recent pest management work and treatment activity across Delhi NCR.">
   <Header />
-  <main id="main-content" class="mx-auto max-w-[1180px] px-[22px] py-16 md:py-20">
-    <div class="flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <h1 class="text-[clamp(2.4rem,5vw,4rem)] font-bold">Our work.</h1>
-        <p class="mt-4 max-w-2xl text-lg text-slate-600">Recent residential, commercial, and industrial pest management programmes across Delhi NCR.</p>
+  <main id="main-content">
+    <PageHero eyebrow="Our work" title="Our work." lead="Recent residential, commercial, and industrial pest management programmes across Delhi NCR.">
+      <a href="/quote" class="btn btn-primary mt-9">Request a quote <Icon name="arrow-right" class="h-4 w-4" strokeWidth={2} /></a>
+    </PageHero>
+    <section class="bg-paper py-16 md:py-24" aria-label="Project gallery">
+      <div class="container-site">
+        <div id="gallery-grid" class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" data-reveal>
+          {defaultGalleryItems.map((item, i) => <Fragment set:html={renderGalleryItem(item, i)} />)}
+        </div>
       </div>
-      <a href="/quote" class="rounded-full bg-green-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-green-900">Request a quote</a>
-    </div>
-
-    <div id="gallery-grid" class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-      {defaultGalleryItems.map((item) => (
-        <article class="flex h-56 flex-col justify-end rounded-[14px] bg-gradient-to-br from-green-900 to-blue-700 p-5 text-white">
-          <span class="text-xs font-semibold uppercase tracking-wide text-white/80">{item.tag}</span>
-          <h2 class="mt-1 font-serif text-lg font-bold">{item.title}</h2>
-          {item.caption && <p class="mt-1 text-xs text-white/85">{item.caption}</p>}
-        </article>
-      ))}
-    </div>
+    </section>
+    <CtaBand />
   </main>
   <Footer />
 
   <script>
-    import { escapeHtml, fetchCmsCollection } from '../lib/publicContent';
+    import { fetchCmsCollection } from '../lib/publicContent';
+    import { renderGalleryItem } from '../lib/cards';
     import type { GalleryItem } from '../data/siteDefaults';
 
     void fetchCmsCollection<GalleryItem>('gallery').then((items) => {
       const grid = document.querySelector('#gallery-grid');
       if (!grid || !items.length) return;
-      grid.innerHTML = items.map((item) => {
-        if (item.imageUrl) {
-          return `
-            <article class="overflow-hidden rounded-[14px] border border-slate-200 bg-white shadow-sm">
-              <img src="${escapeHtml(item.imageUrl)}" alt="${escapeHtml(item.alt || item.title)}" class="h-48 w-full object-cover" loading="lazy" />
-              <div class="p-4">
-                <span class="text-xs font-semibold uppercase tracking-wide text-green-700">${escapeHtml(item.tag)}</span>
-                <h2 class="mt-1 font-serif text-lg font-bold text-ink">${escapeHtml(item.title)}</h2>
-                ${item.caption ? `<p class="mt-1 text-xs text-slate-600">${escapeHtml(item.caption)}</p>` : ''}
-              </div>
-            </article>
-          `;
-        }
-        return `
-          <article class="flex h-56 flex-col justify-end rounded-[14px] bg-gradient-to-br from-green-900 to-blue-700 p-5 text-white">
-            <span class="text-xs font-semibold uppercase tracking-wide text-white/80">${escapeHtml(item.tag)}</span>
-            <h2 class="mt-1 font-serif text-lg font-bold">${escapeHtml(item.title)}</h2>
-            ${item.caption ? `<p class="mt-1 text-xs text-white/85">${escapeHtml(item.caption)}</p>` : ''}
-          </article>
-        `;
-      }).join('');
+      grid.innerHTML = items.map((item, i) => renderGalleryItem(item, i)).join('');
     });
   </script>
 </BaseLayout>

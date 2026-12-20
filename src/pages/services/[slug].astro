@@ -2,40 +2,112 @@
 import BaseLayout from '@layouts/BaseLayout.astro';
 import Header from '@components/Header.astro';
 import Footer from '@components/Footer.astro';
+import Icon from '@components/Icon.astro';
+import CtaBand from '@components/CtaBand.astro';
 import { services } from '@data/services';
+import { defaultProcessSteps } from '@data/siteDefaults';
+import { renderCheckItem, renderServiceCard } from '../../lib/cards';
+import { processIconName, serviceIconName } from '../../lib/icons';
 
 export function getStaticPaths() {
   return services.map((service) => ({ params: { slug: service.slug }, props: { service } }));
 }
 
 const { service } = Astro.props;
+const related = services.filter((s) => s.slug !== service.slug).slice(0, 3);
+const phone = import.meta.env.PUBLIC_PHONE;
+const callHref = phone ? `tel:${phone.replace(/[^+\d]/g, '')}` : '/contact';
 ---
 <BaseLayout title={`${service.name} in Delhi NCR | Indian Pest Control`} description={service.summary}>
   <Header />
-  <main id="main-content" class="mx-auto max-w-[1180px] px-[22px] py-16 md:py-20" data-service-slug={service.slug}>
-    <a href="/services" class="text-sm font-semibold text-blue-700 hover:underline">← All services</a>
-    <div class="mt-5 grid gap-10 lg:grid-cols-[1fr_.55fr]">
-      <div>
-        <div id="service-icon" class="grid h-16 w-16 place-items-center rounded-2xl bg-mint text-4xl">{service.icon}</div>
-        <h1 id="service-name" class="mt-5 text-[clamp(2.4rem,5vw,4rem)] font-bold">{service.name}</h1>
-        <p id="service-summary" class="mt-5 max-w-2xl text-lg leading-8 text-slate-600">{service.summary}</p>
-        <h2 class="mt-10 text-2xl font-bold">What may be included</h2>
-        <ul id="service-includes" class="mt-4 space-y-3">{service.includes.map((item) => <li class="flex gap-3"><span class="text-green-700">✓</span>{item}</li>)}</ul>
-      </div>
-      <aside class="h-fit rounded-[18px] border border-slate-200 bg-mint p-6">
-        <h2 class="text-xl font-bold">Request this service</h2>
-        <p class="mt-3 text-sm leading-6 text-slate-600">Tell us about the property and pest activity to receive an indicative estimate and a written quote.</p>
-        <div class="mt-5 grid gap-2.5">
-          <a href={`/quote?service=${service.slug}`} class="rounded-full bg-green-700 px-5 py-3 text-center font-semibold text-white transition hover:bg-green-900">Request a quote</a>
-          <a href={`/contact?service=${service.slug}&intent=inspection`} class="rounded-full border border-blue-700 bg-white px-5 py-3 text-center font-semibold text-blue-700 transition hover:bg-blue-700 hover:text-white">Book an inspection</a>
+  <main id="main-content" data-service-slug={service.slug}>
+    <section class="relative overflow-hidden border-b border-line bg-paper">
+      <div class="bg-contour pointer-events-none absolute inset-0" aria-hidden="true"></div>
+      <div class="container-site relative grid gap-12 pb-20 pt-10 md:pt-14 lg:grid-cols-[1fr_380px] lg:gap-16">
+        <div data-reveal>
+          <nav aria-label="Breadcrumb" class="text-sm text-ink-muted">
+            <ol class="flex items-center gap-2">
+              <li><a href="/" class="transition hover:text-forest-800">Home</a></li>
+              <li aria-hidden="true">/</li>
+              <li><a href="/services" class="transition hover:text-forest-800">Services</a></li>
+              <li aria-hidden="true">/</li>
+              <li aria-current="page" class="text-ink">{service.name}</li>
+            </ol>
+          </nav>
+          <div id="service-icon" class="mt-10 grid h-16 w-16 place-items-center rounded-2xl bg-forest-900 text-brass-200 shadow-lift"><Icon name={serviceIconName(service.slug)} class="h-8 w-8" strokeWidth={1.4} /></div>
+          <h1 id="service-name" class="mt-8 text-display-lg text-ink">{service.name}</h1>
+          <p id="service-summary" class="mt-6 max-w-2xl text-lg leading-relaxed text-ink-muted">{service.summary}</p>
+
+          <div class="mt-12 max-w-2xl">
+            <h2 class="text-display-sm text-ink">What may be included</h2>
+            <ul id="service-includes" class="mt-6 grid gap-4 text-ink-soft sm:grid-cols-2">
+              {service.includes.map((item) => <Fragment set:html={renderCheckItem(item)} />)}
+            </ul>
+          </div>
         </div>
-      </aside>
-    </div>
+
+        <aside class="h-fit lg:sticky lg:top-28" data-reveal style="--reveal-delay:120ms">
+          <div class="card overflow-hidden">
+            <div class="border-b border-line bg-forest-50/60 p-7">
+              <h2 class="font-serif text-[1.9rem] leading-tight text-ink">Request this service</h2>
+              <p class="mt-3 text-sm leading-relaxed text-ink-muted">Tell us about the property and pest activity to receive an indicative estimate and a written quote.</p>
+            </div>
+            <div class="grid gap-3 p-7">
+              <a href={`/quote?service=${service.slug}`} class="btn btn-primary w-full">Request a quote <Icon name="arrow-right" class="h-4 w-4" strokeWidth={2} /></a>
+              <a href={`/contact?service=${service.slug}&intent=inspection`} class="btn btn-secondary w-full">Book an inspection</a>
+              <a data-contact-call href={callHref} class="mt-2 inline-flex items-center justify-center gap-2 text-sm font-semibold text-forest-800 transition hover:text-brass-600"><Icon name="phone" class="h-4 w-4" /> Prefer to talk? Call us</a>
+            </div>
+            <ul class="space-y-3 border-t border-line bg-paper p-7 text-sm text-ink-muted">
+              <li class="flex items-center gap-3"><Icon name="badge-check" class="h-4 w-4 text-forest-700" /> Written scope &amp; warranty terms</li>
+              <li class="flex items-center gap-3"><Icon name="leaf" class="h-4 w-4 text-forest-700" /> Targeted, low-odour options</li>
+              <li class="flex items-center gap-3"><Icon name="calendar-check" class="h-4 w-4 text-forest-700" /> Scheduled follow-up checks</li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="bg-white py-20 md:py-24" aria-labelledby="how-heading">
+      <div class="container-site">
+        <span class="eyebrow">How it works</span>
+        <h2 id="how-heading" class="mt-4 text-display-md text-ink">From first call to follow-up.</h2>
+        <ol class="mt-12 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-5" data-reveal>
+          {defaultProcessSteps.map((step, i) => (
+            <li class="bg-white p-7">
+              <div class="flex items-center justify-between">
+                <span class="font-serif text-3xl leading-none text-brass-500">{String(step.step).padStart(2, '0')}</span>
+                <Icon name={processIconName(i)} class="h-5 w-5 text-forest-700" />
+              </div>
+              <h3 class="mt-6 font-semibold text-ink">{step.title}</h3>
+              <p class="mt-1.5 text-sm leading-relaxed text-ink-muted">{step.description}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <section class="border-t border-line bg-paper py-20 md:py-24" aria-labelledby="related-heading">
+      <div class="container-site">
+        <div class="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <div>
+            <span class="eyebrow">Related services</span>
+            <h2 id="related-heading" class="mt-4 text-display-md text-ink">You may also need.</h2>
+          </div>
+          <a href="/services" class="link-arrow">All services <Icon name="arrow-right" class="h-4 w-4" strokeWidth={1.8} /></a>
+        </div>
+        <div class="mt-12 grid gap-5 md:grid-cols-3" data-reveal>
+          {related.map((s) => <Fragment set:html={renderServiceCard(s)} />)}
+        </div>
+      </div>
+    </section>
+
+    <CtaBand />
   </main>
   <Footer />
 
   <script>
-    import { escapeHtml, fetchCmsCollection } from '../../lib/publicContent';
+    import { fetchCmsCollection } from '../../lib/publicContent';
+    import { renderCheckItem } from '../../lib/cards';
     import type { CmsServiceItem } from '../../data/siteDefaults';
 
     const main = document.querySelector('[data-service-slug]') as HTMLElement | null;
@@ -44,15 +116,14 @@ const { service } = Astro.props;
       void fetchCmsCollection<CmsServiceItem>('services').then((items) => {
         const match = items.find((s) => s.slug === slug);
         if (!match) return;
-        const iconEl = document.querySelector('#service-icon');
+        // The icon is chosen from the service slug so it always matches the site's line-icon style.
         const nameEl = document.querySelector('#service-name');
         const summaryEl = document.querySelector('#service-summary');
         const includesEl = document.querySelector('#service-includes');
-        if (iconEl && match.icon) iconEl.textContent = match.icon;
         if (nameEl && match.name) nameEl.textContent = match.name;
         if (summaryEl && match.summary) summaryEl.textContent = match.summary;
         if (includesEl && Array.isArray(match.includes) && match.includes.length) {
-          includesEl.innerHTML = match.includes.map((pt) => `<li class="flex gap-3"><span class="text-green-700">✓</span>${escapeHtml(pt)}</li>`).join('');
+          includesEl.innerHTML = match.includes.map((pt) => renderCheckItem(pt)).join('');
         }
       });
     }

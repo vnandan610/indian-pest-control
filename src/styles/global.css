@@ -1,34 +1,193 @@
+@import '@fontsource-variable/manrope';
+@import '@fontsource/instrument-serif/400.css';
+@import '@fontsource/instrument-serif/400-italic.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
   color-scheme: light;
+  --header-h: 72px;
 }
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 76px;
+  scroll-padding-top: calc(var(--header-h) + 16px);
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  font-family: 'Instrument Sans', system-ui, sans-serif;
+  font-family: theme('fontFamily.sans');
+  font-feature-settings: 'ss01', 'cv11';
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
-h1, h2, h3 {
-  font-family: 'Fraunces', Georgia, serif;
+/* Public site: editorial serif for page and section headings */
+:where(.site) h1,
+:where(.site) h2 {
+  font-family: theme('fontFamily.serif');
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+:where(.site) h3 {
   letter-spacing: -0.01em;
 }
 
+:where(.site) p {
+  text-wrap: pretty;
+}
+
+::selection {
+  background: theme('colors.brass.200');
+  color: theme('colors.ink.DEFAULT');
+}
+
 :focus-visible {
-  outline: 3px solid #5aa9ff;
+  outline: 2px solid theme('colors.brass.500');
   outline-offset: 3px;
+  border-radius: 6px;
+}
+
+@layer components {
+  .container-site {
+    @apply mx-auto w-full max-w-site px-5 sm:px-8;
+  }
+
+  .eyebrow {
+    @apply inline-flex items-center gap-2.5 text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-forest-700;
+  }
+  .eyebrow::before {
+    content: '';
+    @apply h-px w-6 bg-brass-500;
+  }
+  .eyebrow-light {
+    @apply text-brass-200;
+  }
+
+  .btn {
+    @apply inline-flex min-h-[48px] items-center justify-center gap-2 whitespace-nowrap rounded-full px-6 text-[0.95rem] font-semibold transition duration-300 ease-soft focus-visible:outline-offset-4;
+  }
+  .btn-sm {
+    @apply min-h-[40px] px-4 text-sm;
+  }
+  .btn-primary {
+    @apply bg-forest-800 text-white shadow-[0_10px_24px_-12px_rgba(17,53,44,0.7)] hover:-translate-y-0.5 hover:bg-forest-900 hover:shadow-[0_16px_32px_-14px_rgba(17,53,44,0.75)];
+  }
+  .btn-secondary {
+    @apply border border-ink/15 bg-white text-ink hover:border-forest-700 hover:text-forest-800;
+  }
+  .btn-light {
+    @apply bg-paper text-forest-900 hover:-translate-y-0.5 hover:bg-white;
+  }
+  .btn-ghost-light {
+    @apply border border-white/25 text-white hover:border-white/60 hover:bg-white/5;
+  }
+  .btn-whatsapp {
+    @apply border border-[#1f9d55]/25 bg-[#eaf7ef] text-[#146c3b] hover:border-[#1f9d55]/60 hover:bg-[#dcf2e5];
+  }
+
+  .link-arrow {
+    @apply inline-flex items-center gap-1.5 font-semibold text-forest-800 transition-colors hover:text-brass-600;
+  }
+  .link-arrow svg {
+    @apply transition-transform duration-300 ease-soft;
+  }
+  .link-arrow:hover svg {
+    @apply translate-x-0.5;
+  }
+
+  .card {
+    @apply rounded-2xl border border-line bg-white shadow-card;
+  }
+  .card-interactive {
+    @apply transition duration-500 ease-soft hover:-translate-y-1 hover:border-forest-300 hover:shadow-lift;
+  }
+
+  .icon-tile {
+    @apply grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-forest-50 text-forest-700 ring-1 ring-inset ring-forest-100;
+  }
+
+  .field {
+    @apply block w-full min-h-[48px] rounded-xl border border-line bg-white px-4 py-3 text-[0.95rem] text-ink placeholder:text-ink-muted/60 transition duration-200 hover:border-forest-300 focus:border-forest-600 focus:outline-none focus:ring-4 focus:ring-forest-100;
+  }
+  .field[aria-invalid='true'] {
+    @apply border-red-400 focus:border-red-500 focus:ring-red-100;
+  }
+  select.field {
+    @apply appearance-none bg-no-repeat pr-10;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235D6B66' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-position: right 0.9rem center;
+  }
+  .field-label {
+    @apply mb-1.5 block text-sm font-semibold text-ink;
+  }
+  .field-hint {
+    @apply font-normal text-ink-muted;
+  }
+  .field-error {
+    @apply mt-1 min-h-5 text-xs font-medium text-red-700;
+  }
+  .chip {
+    @apply rounded-full border border-line bg-paper px-3 py-1 text-xs font-medium text-ink-soft transition hover:border-forest-400 hover:bg-forest-50 hover:text-forest-800;
+  }
+
+  .bg-contour {
+    background-image: url('/patterns/contour-light.svg');
+    background-size: cover;
+    background-position: center;
+  }
+  .bg-contour-dark {
+    background-image: url('/patterns/contour-dark.svg');
+    background-size: cover;
+    background-position: center;
+  }
+  .hairline {
+    @apply h-px w-full bg-gradient-to-r from-transparent via-line to-transparent;
+  }
+
+  /* FAQ accordion */
+  .faq-item summary {
+    @apply flex cursor-pointer list-none items-start justify-between gap-6 py-6 text-left text-[1.05rem] font-semibold text-ink transition-colors hover:text-forest-800;
+  }
+  .faq-item summary::-webkit-details-marker {
+    display: none;
+  }
+  .faq-item summary .faq-toggle {
+    @apply mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full border border-line text-forest-700 transition duration-300 ease-soft;
+  }
+  .faq-item[open] summary .faq-toggle {
+    @apply rotate-45 border-forest-700 bg-forest-800 text-white;
+  }
+}
+
+/* Scroll reveal: only hides content when JavaScript is running */
+.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.js [data-reveal].is-visible {
+  opacity: 1;
+  transform: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after {
+  html {
+    scroll-behavior: auto;
+  }
+  .js [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;

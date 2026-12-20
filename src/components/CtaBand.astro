@@ -1,0 +1,37 @@
+---
+import Icon from './Icon.astro';
+import { defaultSiteSettings } from '@data/siteDefaults';
+
+interface Props {
+  bindSiteText?: boolean;
+}
+
+const { bindSiteText = true } = Astro.props;
+const s = defaultSiteSettings;
+const phone = import.meta.env.PUBLIC_PHONE;
+const callHref = phone ? `tel:${phone.replace(/[^+\d]/g, '')}` : '/contact';
+---
+<section class="bg-paper py-16 md:py-24" aria-labelledby="cta-heading">
+  <div class="container-site">
+    <div class="relative overflow-hidden rounded-[28px] bg-forest-900 px-6 py-14 text-white shadow-float sm:px-12 md:px-16 md:py-20" data-reveal>
+      <div class="bg-contour-dark pointer-events-none absolute inset-0" aria-hidden="true"></div>
+      <div class="pointer-events-none absolute -bottom-32 -right-20 h-80 w-80 rounded-full bg-brass-500/20 blur-3xl" aria-hidden="true"></div>
+      <div class="relative grid items-end gap-10 lg:grid-cols-[1.3fr_1fr]">
+        <div>
+          <span class="eyebrow eyebrow-light">Free inspection · Written quote</span>
+          <h2 id="cta-heading" class="mt-5 text-display-md text-white" data-site-text={bindSiteText ? 'ctaHeading' : undefined}>{s.ctaHeading}</h2>
+          <p class="mt-5 max-w-xl text-lg leading-relaxed text-white/70" data-site-text={bindSiteText ? 'ctaSubtitle' : undefined}>{s.ctaSubtitle}</p>
+        </div>
+        <div class="flex flex-col gap-3 sm:flex-row lg:justify-end">
+          <a href="/quote" class="btn btn-light">Request a quote <Icon name="arrow-right" class="h-4 w-4" strokeWidth={2} /></a>
+          <a href="/contact?intent=inspection" class="btn btn-ghost-light">Book inspection</a>
+        </div>
+      </div>
+      <div class="relative mt-12 flex flex-col gap-4 border-t border-white/10 pt-8 text-sm text-white/70 sm:flex-row sm:items-center sm:gap-10">
+        <a data-contact-call href={callHref} class="inline-flex items-center gap-2.5 transition hover:text-white"><Icon name="phone" class="h-4 w-4 text-brass-300" /> <span data-contact-text="phone">{phone || 'Call our Delhi NCR desk'}</span></a>
+        <span class="inline-flex items-center gap-2.5"><Icon name="clock" class="h-4 w-4 text-brass-300" /> <span data-contact-text="hours">Mon–Sun, 8:00 AM – 9:00 PM</span></span>
+        <span class="inline-flex items-center gap-2.5"><Icon name="badge-check" class="h-4 w-4 text-brass-300" /> Clear written warranty terms</span>
+      </div>
+    </div>
+  </div>
+</section>

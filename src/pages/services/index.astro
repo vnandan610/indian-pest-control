@@ -2,58 +2,43 @@
 import BaseLayout from '@layouts/BaseLayout.astro';
 import Header from '@components/Header.astro';
 import Footer from '@components/Footer.astro';
+import Icon from '@components/Icon.astro';
+import PageHero from '@components/PageHero.astro';
+import CtaBand from '@components/CtaBand.astro';
 import { defaultServices } from '@data/siteDefaults';
+import { renderServiceCard } from '../../lib/cards';
 ---
 <BaseLayout title="Pest Control Services | Indian Pest Control" description="Explore pest control services for cockroaches, rodents, termites, bedbugs, mosquitoes and more across Delhi NCR.">
   <Header />
-  <main id="main-content" class="bg-mint py-16 md:py-20">
-    <div class="mx-auto max-w-[1180px] px-[22px]">
-      <div class="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 class="text-[clamp(2.4rem,5vw,4rem)] font-bold">Pest control services.</h1>
-          <p class="mt-4 max-w-2xl text-lg text-slate-600">Inspection-led plans for residential, commercial and institutional properties.</p>
-        </div>
-        <a href="/quote" class="rounded-full bg-green-700 px-6 py-3 font-semibold text-white transition hover:bg-green-900">Request a quote →</a>
+  <main id="main-content">
+    <PageHero eyebrow="Our services" title="Pest control services." lead="Inspection-led plans for residential, commercial and institutional properties.">
+      <div class="mt-9 flex flex-col gap-3 sm:flex-row">
+        <a href="/quote" class="btn btn-primary">Request a quote <Icon name="arrow-right" class="h-4 w-4" strokeWidth={2} /></a>
+        <a href="/contact?intent=inspection" class="btn btn-secondary">Book free inspection</a>
       </div>
+    </PageHero>
 
-      <div id="services-grid" class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        {defaultServices.map((service) => (
-          <article class="flex flex-col rounded-[14px] border border-slate-200 bg-white p-6 transition hover:-translate-y-1 hover:border-green-700 hover:shadow-xl">
-            <div class="mb-4 grid h-14 w-14 place-items-center rounded-[14px] bg-mint text-3xl">{service.icon}</div>
-            <h2 class="text-lg font-bold">{service.name}</h2>
-            <p class="mt-2 flex-1 text-sm leading-6 text-slate-600">{service.summary}</p>
-            <div class="mt-4 flex items-center justify-between gap-2 border-t border-slate-100 pt-3 text-sm font-semibold">
-              <a class="text-blue-700 hover:underline" href={`/services/${service.slug}`}>View details →</a>
-              <a class="text-green-700 hover:underline" href={`/quote?service=${service.slug}`}>Get quote</a>
-            </div>
-          </article>
-        ))}
+    <section class="bg-paper py-16 md:py-24" aria-label="All services">
+      <div class="container-site">
+        <div id="services-grid" class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4" data-reveal>
+          {defaultServices.map((service) => <Fragment set:html={renderServiceCard(service, 'h2')} />)}
+        </div>
       </div>
-    </div>
+    </section>
+
+    <CtaBand />
   </main>
   <Footer />
 
   <script>
-    import { escapeHtml, fetchCmsCollection } from '../../lib/publicContent';
+    import { fetchCmsCollection } from '../../lib/publicContent';
+    import { renderServiceCard } from '../../lib/cards';
     import type { CmsServiceItem } from '../../data/siteDefaults';
 
     void fetchCmsCollection<CmsServiceItem>('services').then((items) => {
       const grid = document.querySelector('#services-grid');
       if (!grid || !items.length) return;
-      grid.innerHTML = items.map((service) => {
-        const slug = encodeURIComponent(service.slug || service.name || '');
-        return `
-          <article class="flex flex-col rounded-[14px] border border-slate-200 bg-white p-6 transition hover:-translate-y-1 hover:border-green-700 hover:shadow-xl">
-            <div class="mb-4 grid h-14 w-14 place-items-center rounded-[14px] bg-mint text-3xl">${escapeHtml(service.icon || '🛡️')}</div>
-            <h2 class="text-lg font-bold">${escapeHtml(service.name)}</h2>
-            <p class="mt-2 flex-1 text-sm leading-6 text-slate-600">${escapeHtml(service.summary)}</p>
-            <div class="mt-4 flex items-center justify-between gap-2 border-t border-slate-100 pt-3 text-sm font-semibold">
-              <a class="text-blue-700 hover:underline" href="/services/${slug}">View details →</a>
-              <a class="text-green-700 hover:underline" href="/quote?service=${slug}">Get quote</a>
-            </div>
-          </article>
-        `;
-      }).join('');
+      grid.innerHTML = items.map((service) => renderServiceCard(service, 'h2')).join('');
     });
   </script>
 </BaseLayout>
